@@ -1,0 +1,52 @@
+import { pgTable, pgEnum, uuid, text, integer, timestamp, index } from "drizzle-orm/pg-core";
+
+export const applicationStatusEnum = pgEnum("application_status", [
+  "saved",
+  "applied",
+  "interview",
+  "offer",
+  "rejected",
+]);
+
+export const applications = pgTable(
+  "applications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+
+    company: text("company").notNull(),
+    role: text("role").notNull(),
+    url: text("url"),
+
+    status: applicationStatusEnum("status").notNull().default("saved"),
+
+    salaryMin: integer("salary_min"),
+    salaryMax: integer("salary_max"),
+    location: text("location"),
+
+    appliedAt: timestamp("applied_at"),
+    followUpAt: timestamp("follow_up_at"),
+
+    notes: text("notes"),
+
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .notNull()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("applications_user_id_idx").on(t.userId)]
+);
+
+export const statusHistory = pgTable("status_history", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  applicationId: uuid("application_id")
+    .notNull()
+    .references(() => applications.id, { onDelete: "cascade" }),
+  status: applicationStatusEnum("status").notNull(),
+  changedAt: timestamp("changed_at").defaultNow().notNull(),
+});
+
+
+export type Application = typeof applications.$inferSelect; 
+export type NewApplication = typeof applications.$inferInsert;
