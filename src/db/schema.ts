@@ -1,13 +1,8 @@
 import { pgTable, pgEnum, uuid, text, integer, timestamp, index } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
+import { APPLICATION_STATUSES } from "../lib/application-status";
 
-export const applicationStatusEnum = pgEnum("application_status", [
-  "saved",
-  "applied",
-  "interview",
-  "offer",
-  "rejected",
-]);
+export const applicationStatusEnum = pgEnum("application_status", APPLICATION_STATUSES);
 
 export const applications = pgTable(
   "applications",
