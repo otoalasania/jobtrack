@@ -1,4 +1,5 @@
 import { pgTable, pgEnum, uuid, text, integer, timestamp, index } from "drizzle-orm/pg-core";
+import { user } from "./auth-schema";
 
 export const applicationStatusEnum = pgEnum("application_status", [
   "saved",
@@ -12,7 +13,9 @@ export const applications = pgTable(
   "applications",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+  .notNull()
+  .references(() => user.id, { onDelete: "cascade" }),
 
     company: text("company").notNull(),
     role: text("role").notNull(),
