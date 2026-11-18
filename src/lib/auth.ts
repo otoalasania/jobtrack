@@ -10,6 +10,5 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
-  // Must be the last plugin: lets Server Actions set auth cookies.
   plugins: [nextCookies()],
 });
