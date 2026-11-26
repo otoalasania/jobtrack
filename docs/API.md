@@ -37,6 +37,7 @@ Response:
   "status": "applied",
   "url": "https://acme.com/jobs/123",
   "location": "Remote",
+  "source": "LinkedIn",
   "salaryMin": 50000,
   "salaryMax": 65000,
   "appliedAt": "2026-11-20",

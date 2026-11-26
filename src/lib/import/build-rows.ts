@@ -24,6 +24,7 @@ export function buildRows(
       status: "applied",
       url: "",
       location: "",
+      source: "",
       salaryMin: "",
       salaryMax: "",
       appliedAt: "",
@@ -43,6 +44,9 @@ export function buildRows(
         case "role":
         case "location":
           values[target] = clip(raw, 200);
+          break;
+        case "source":
+          values.source = clip(raw, 100);
           break;
         case "status":
           values.status = guessStatus(raw);

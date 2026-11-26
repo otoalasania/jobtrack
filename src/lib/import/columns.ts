@@ -10,6 +10,7 @@ export const IMPORT_TARGETS = {
   status: "Status",
   url: "Job link",
   location: "Location",
+  source: "Source",
   salary: "Salary",
   appliedAt: "Applied on",
   followUpAt: "Follow up on",
@@ -25,6 +26,8 @@ const headerHints: [Exclude<ImportTarget, "extra" | "skip">, RegExp][] = [
   ["followUpAt", /follow/],
   ["url", /url|link|website|posting/],
   ["status", /status|stage|state|result|outcome|response/],
+  // Before role and location, so "Job board" or "Where found" count as a source.
+  ["source", /source|channel|platform|found|via|referr|board|origin/],
   ["company", /company|employer|organi[sz]ation|firm|business/],
   ["role", /role|position|title|job/],
   ["location", /location|city|country|place|remote|office/],
