@@ -10,16 +10,33 @@ function isRealDate(y: number, m: number, d: number) {
   return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
 }
 
-// 03/04/2026 can mean March 4 or April 3. If any date in the column has a part
-// over 12, that settles it; otherwise we fall back to day-first.
-export function detectDayOrder(values: string[]): DayOrder {
+const shortDate = /^(\d{1,2})[./-](\d{1,2})\.?$/;
+
+// True for dates like 03/04/2026 or 03/04 that could be read either way round.
+export function isAmbiguousDate(value: string) {
+  const match = value.trim().match(numericDate) ?? value.trim().match(shortDate);
+  return Boolean(match && Number(match[1]) <= 12 && Number(match[2]) <= 12);
+}
+
+// What people around the user usually write. Many Europeans run an English (US)
+// browser, so the timezone says more than the language: month-first is a US habit.
+export function localDayOrder(): DayOrder {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  return /^America\/(?!Sao_Paulo|Argentina|Bogota|Lima|Santiago|Caracas|Montevideo|Asuncion|La_Paz|Mexico_City)/.test(zone)
+    ? "month-first"
+    : "day-first";
+}
+
+// 03/04/2026 can mean March 4 or April 3. If any date in the sheet has a part
+// over 12, that settles it; otherwise we go with what's usual where the user lives.
+export function detectDayOrder(values: string[], fallback: DayOrder = localDayOrder()): DayOrder {
   for (const value of values) {
-    const match = value.trim().match(numericDate);
+    const match = value.trim().match(numericDate) ?? value.trim().match(shortDate);
     if (!match) continue;
     if (Number(match[1]) > 12) return "day-first";
     if (Number(match[2]) > 12) return "month-first";
   }
-  return "day-first";
+  return fallback;
 }
 
 // A date without a year is almost always recent: this year, or last year if
@@ -54,7 +71,7 @@ export function parseDate(value: string, order: DayOrder): string | null {
   }
 
   // "20/11" with no year.
-  const short = text.match(/^(\d{1,2})[./-](\d{1,2})$/);
+  const short = text.match(shortDate);
   if (short) {
     const a = Number(short[1]);
     const b = Number(short[2]);
