@@ -2,7 +2,7 @@ import Link from "next/link";
 import { createApplication } from "@/actions/applications";
 import { ApplicationForm } from "@/components/application-form";
 
-export const metadata = { title: "New application · JobTrack" };
+export const metadata = { title: "New application" };
 
 export default function NewApplicationPage() {
   return (

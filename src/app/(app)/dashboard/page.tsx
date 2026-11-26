@@ -7,7 +7,7 @@ import { APPLICATION_STATUSES, STATUS_LABELS, type ApplicationStatus } from "@/l
 import { formatDate, formatDateTime } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 
-export const metadata = { title: "Dashboard · JobTrack" };
+export const metadata = { title: "Dashboard" };
 
 const barColor: Record<ApplicationStatus, string> = {
   saved: "bg-zinc-400",

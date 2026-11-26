@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -9,7 +10,14 @@ import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { DeleteApplicationButton } from "./delete-application-button";
 
-export const metadata = { title: "Application · JobTrack" };
+export async function generateMetadata({
+  params,
+}: PageProps<"/applications/[id]">): Promise<Metadata> {
+  const { id } = await params;
+  const session = await auth.api.getSession({ headers: await headers() });
+  const application = session ? await getOwnedApplication(id, session.user.id) : null;
+  return { title: application ? `${application.company} · ${application.role}` : "Application" };
+}
 
 export default async function ApplicationPage({ params }: PageProps<"/applications/[id]">) {
   const { id } = await params;

@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "JobTrack",
-  description: "Track your job applications",
+  title: { default: "JobTrack", template: "%s · JobTrack" },
+  description: "Track your job applications, follow-ups and offers in one place.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -11,7 +11,7 @@ import { Pagination } from "@/components/pagination";
 import { buttonVariants } from "@/components/ui/button";
 import { ApplicationFilters } from "./application-filters";
 
-export const metadata = { title: "Applications · JobTrack" };
+export const metadata = { title: "Applications" };
 
 export default async function ApplicationsPage({ searchParams }: PageProps<"/applications">) {
   const session = await auth.api.getSession({ headers: await headers() });

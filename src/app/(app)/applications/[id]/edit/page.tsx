@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { getOwnedApplication } from "@/lib/data/applications";
 import { toDateInputValue } from "@/lib/format";
 
-export const metadata = { title: "Edit application · JobTrack" };
+export const metadata = { title: "Edit application" };
 
 export default async function EditApplicationPage({ params }: PageProps<"/applications/[id]/edit">) {
   const { id } = await params;
