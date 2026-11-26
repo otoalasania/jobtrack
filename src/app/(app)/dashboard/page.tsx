@@ -3,19 +3,11 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getDashboardData } from "@/lib/data/dashboard";
-import { APPLICATION_STATUSES, STATUS_LABELS, type ApplicationStatus } from "@/lib/application-status";
+import { APPLICATION_STATUSES, STATUS_COLORS, STATUS_LABELS } from "@/lib/application-status";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata = { title: "Dashboard" };
-
-const barColor: Record<ApplicationStatus, string> = {
-  saved: "bg-zinc-400",
-  applied: "bg-sky-500",
-  interview: "bg-amber-500",
-  offer: "bg-emerald-500",
-  rejected: "bg-red-400",
-};
 
 export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -75,7 +67,7 @@ export default async function DashboardPage() {
                       </span>
                       <span className="h-2 overflow-hidden rounded-full bg-muted">
                         <span
-                          className={`block h-full rounded-full ${barColor[status]}`}
+                          className={`block h-full rounded-full ${STATUS_COLORS[status].dot}`}
                           style={{ width: `${width}%` }}
                         />
                       </span>
