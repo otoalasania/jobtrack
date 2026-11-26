@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, UploadIcon } from "lucide-react";
 import type { Application } from "@/db/schema";
 import { createApplication, updateApplication } from "@/actions/applications";
 import { toFormValues } from "@/lib/application-form-values";
@@ -10,6 +10,7 @@ import { DeleteApplicationButton } from "@/components/delete-application-button"
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationRow } from "./application-row";
+import { ImportSheet } from "./import-sheet";
 
 type Panel = { mode: "new" } | { mode: "edit"; application: Application };
 
@@ -33,6 +34,7 @@ export function ApplicationsBoard({
 }: ApplicationsBoardProps) {
   const [panel, setPanel] = useState<Panel | null>(initialPanel);
   const [open, setOpen] = useState(initialPanel !== null);
+  const [importOpen, setImportOpen] = useState(false);
 
   function show(next: Panel) {
     setPanel(next);
@@ -60,9 +62,14 @@ export function ApplicationsBoard({
             {isFiltered && " found"}
           </p>
         </div>
-        <Button onClick={() => show({ mode: "new" })}>
-          <PlusIcon /> Add application
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <UploadIcon /> <span className="hidden sm:inline">Import</span>
+          </Button>
+          <Button onClick={() => show({ mode: "new" })}>
+            <PlusIcon /> Add application
+          </Button>
+        </div>
       </div>
 
       {filters}
@@ -77,9 +84,14 @@ export function ApplicationsBoard({
               <p className="mt-1 text-sm text-muted-foreground">
                 Add the jobs you applied to, or want to apply to.
               </p>
-              <Button className="mt-4" onClick={() => show({ mode: "new" })}>
-                <PlusIcon /> Add your first application
-              </Button>
+              <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <Button onClick={() => show({ mode: "new" })}>
+                  <PlusIcon /> Add your first application
+                </Button>
+                <Button variant="outline" onClick={() => setImportOpen(true)}>
+                  <UploadIcon /> Import from a spreadsheet
+                </Button>
+              </div>
             </>
           )}
         </div>
@@ -101,6 +113,8 @@ export function ApplicationsBoard({
       )}
 
       {pagination}
+
+      <ImportSheet open={importOpen} onOpenChange={setImportOpen} />
 
       <Sheet
         open={open}
