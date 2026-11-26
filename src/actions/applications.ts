@@ -3,13 +3,15 @@
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "@/db";
-import { applications, statusHistory } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { isValidId } from "@/lib/data/applications";
-import { applicationSchema, type ApplicationInput } from "@/lib/validations/application";
+import {
+  deleteOwnedApplication,
+  insertApplication,
+  isValidId,
+  updateOwnedApplication,
+} from "@/lib/data/applications";
+import { applicationSchema } from "@/lib/validations/application";
 
 export type ApplicationActionResult = {
   error?: string;
@@ -18,23 +20,6 @@ export type ApplicationActionResult = {
 
 async function getSession() {
   return auth.api.getSession({ headers: await headers() });
-}
-
-// Cleared optional fields come back as undefined, but Drizzle skips undefined in an update.
-// Turning them into null makes clearing a field actually clear it in the database.
-function toDbValues(data: ApplicationInput) {
-  return {
-    company: data.company,
-    role: data.role,
-    status: data.status,
-    url: data.url ?? null,
-    salaryMin: data.salaryMin ?? null,
-    salaryMax: data.salaryMax ?? null,
-    location: data.location ?? null,
-    notes: data.notes ?? null,
-    appliedAt: data.appliedAt ?? null,
-    followUpAt: data.followUpAt ?? null,
-  };
 }
 
 // Input is `unknown` on purpose: anyone can call a Server Action with any payload,
@@ -50,28 +35,19 @@ export async function createApplication(input: unknown): Promise<ApplicationActi
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  // Owner comes from the session, never the form, so nobody can create rows for another user.
-  const userId = session.user.id;
-
-  // We create the id ourselves so the history row can reference it in the same batch,
-  // without waiting for the first insert to return.
-  const id = crypto.randomUUID();
-
+  let id: string;
   try {
-    // db.batch runs both inserts in one transaction: both rows are saved or neither is.
-    await db.batch([
-      db.insert(applications).values({ ...toDbValues(parsed.data), id, userId }),
-      db.insert(statusHistory).values({ applicationId: id, status: parsed.data.status }),
-    ]);
+    // Owner comes from the session, never the form, so nobody can create rows for another user.
+    id = await insertApplication(session.user.id, parsed.data);
   } catch (error) {
     console.error("createApplication failed", error);
     return { error: "Could not save the application. Please try again." };
   }
 
-  // Clear the cached list so the new row shows up right away.
   revalidatePath("/applications");
+  revalidatePath("/dashboard");
   // redirect() throws, so it must stay outside the try/catch or the catch would swallow it.
-  redirect("/applications");
+  redirect(`/applications/${id}`);
 }
 
 // `id` comes from .bind() on the edit page, but a caller can still send anything, so it's unknown too.
@@ -90,38 +66,20 @@ export async function updateApplication(
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  // Ownership lives in the WHERE: another user's id simply matches no row.
-  const owned = and(eq(applications.id, id), eq(applications.userId, session.user.id));
-
-  // We need the current status to decide whether this edit belongs in the history.
-  const [current] = await db
-    .select({ status: applications.status })
-    .from(applications)
-    .where(owned)
-    .limit(1);
-
-  // 404, not 403: we don't confirm that someone else's application exists.
-  if (!current) notFound();
-
-  const update = db.update(applications).set(toDbValues(parsed.data)).where(owned);
-
+  let found: boolean;
   try {
-    if (current.status !== parsed.data.status) {
-      // Same transaction, so the history can never disagree with the application's status.
-      await db.batch([
-        update,
-        db.insert(statusHistory).values({ applicationId: id, status: parsed.data.status }),
-      ]);
-    } else {
-      await update;
-    }
+    found = await updateOwnedApplication(id, session.user.id, parsed.data);
   } catch (error) {
     console.error("updateApplication failed", error);
     return { error: "Could not save your changes. Please try again." };
   }
 
+  // 404, not 403: we don't confirm that someone else's application exists.
+  if (!found) notFound();
+
   revalidatePath("/applications");
   revalidatePath(`/applications/${id}`);
+  revalidatePath("/dashboard");
   redirect(`/applications/${id}`);
 }
 
@@ -131,21 +89,18 @@ export async function deleteApplication(id: unknown): Promise<ApplicationActionR
 
   if (!isValidId(id)) notFound();
 
-  let deleted: { id: string }[];
+  let deleted: boolean;
   try {
-    // Ownership in the WHERE, and status_history rows go with it via ON DELETE CASCADE.
-    deleted = await db
-      .delete(applications)
-      .where(and(eq(applications.id, id), eq(applications.userId, session.user.id)))
-      .returning({ id: applications.id });
+    deleted = await deleteOwnedApplication(id, session.user.id);
   } catch (error) {
     console.error("deleteApplication failed", error);
     return { error: "Could not delete the application. Please try again." };
   }
 
   // Nothing deleted means it isn't ours (or doesn't exist), and we don't say which.
-  if (deleted.length === 0) notFound();
+  if (!deleted) notFound();
 
   revalidatePath("/applications");
+  revalidatePath("/dashboard");
   redirect("/applications");
 }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { applications, statusHistory } from "@/db/schema";
 import { PAGE_SIZE, type ApplicationFilters } from "@/lib/validations/application-filters";
+import type { ApplicationInput } from "@/lib/validations/application";
 
 export function isValidId(id: unknown): id is string {
   return z.uuid().safeParse(id).success;
@@ -70,4 +71,69 @@ export async function listApplications(userId: string, filters: ApplicationFilte
   ]);
 
   return { rows, total, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+}
+
+// Cleared optional fields come back as undefined, but Drizzle skips undefined in an update.
+// Turning them into null makes clearing a field actually clear it in the database.
+function toDbValues(data: ApplicationInput) {
+  return {
+    company: data.company,
+    role: data.role,
+    status: data.status,
+    url: data.url ?? null,
+    salaryMin: data.salaryMin ?? null,
+    salaryMax: data.salaryMax ?? null,
+    location: data.location ?? null,
+    notes: data.notes ?? null,
+    appliedAt: data.appliedAt ?? null,
+    followUpAt: data.followUpAt ?? null,
+  };
+}
+
+export async function insertApplication(userId: string, data: ApplicationInput) {
+  // Generate the id here so the history row can point at it in the same batch.
+  const id = crypto.randomUUID();
+
+  // db.batch runs both inserts in one transaction: both rows are saved or neither is.
+  await db.batch([
+    db.insert(applications).values({ ...toDbValues(data), id, userId }),
+    db.insert(statusHistory).values({ applicationId: id, status: data.status }),
+  ]);
+
+  return id;
+}
+
+// Returns false when the application doesn't exist or isn't this user's.
+export async function updateOwnedApplication(id: string, userId: string, data: ApplicationInput) {
+  const owned = and(eq(applications.id, id), eq(applications.userId, userId));
+
+  const [current] = await db
+    .select({ status: applications.status })
+    .from(applications)
+    .where(owned)
+    .limit(1);
+  if (!current) return false;
+
+  const update = db.update(applications).set(toDbValues(data)).where(owned);
+
+  if (current.status !== data.status) {
+    // Same transaction, so the history can never disagree with the application's status.
+    await db.batch([
+      update,
+      db.insert(statusHistory).values({ applicationId: id, status: data.status }),
+    ]);
+  } else {
+    await update;
+  }
+  return true;
+}
+
+// status_history rows go with it via ON DELETE CASCADE.
+export async function deleteOwnedApplication(id: string, userId: string) {
+  const deleted = await db
+    .delete(applications)
+    .where(and(eq(applications.id, id), eq(applications.userId, userId)))
+    .returning({ id: applications.id });
+
+  return deleted.length > 0;
 }
