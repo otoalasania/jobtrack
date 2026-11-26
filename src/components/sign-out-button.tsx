@@ -16,7 +16,7 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="outline" onClick={handleSignOut} disabled={pending}>
+    <Button variant="ghost" size="sm" onClick={handleSignOut} disabled={pending}>
       {pending ? "Signing out…" : "Sign out"}
     </Button>
   );
