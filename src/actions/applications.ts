@@ -11,6 +11,8 @@ import {
   isValidId,
   updateOwnedApplication,
   updateOwnedApplicationStatus,
+  updateOwnedApplicationsStatus,
+  deleteOwnedApplications,
 } from "@/lib/data/applications";
 import { applicationSchema } from "@/lib/validations/application";
 
@@ -128,4 +130,44 @@ export async function deleteApplication(id: unknown): Promise<ApplicationActionR
 
   revalidateApplications();
   return { ok: true };
+}
+
+// The table shows at most 100 rows, so that's the most you can select at once.
+const idsSchema = z.array(z.uuid()).min(1).max(100);
+
+export type BulkActionResult = { count?: number; error?: string };
+
+export async function bulkUpdateStatus(ids: unknown, status: unknown): Promise<BulkActionResult> {
+  const session = await getSession();
+  if (!session) return NOT_SIGNED_IN;
+
+  const parsedIds = idsSchema.safeParse(ids);
+  const parsedStatus = statusSchema.safeParse(status);
+  if (!parsedIds.success || !parsedStatus.success) return { error: "Invalid selection." };
+
+  try {
+    const count = await updateOwnedApplicationsStatus(parsedIds.data, session.user.id, parsedStatus.data);
+    revalidateApplications();
+    return { count };
+  } catch (error) {
+    console.error("bulkUpdateStatus failed", error);
+    return { error: "Could not change the status. Please try again." };
+  }
+}
+
+export async function bulkDelete(ids: unknown): Promise<BulkActionResult> {
+  const session = await getSession();
+  if (!session) return NOT_SIGNED_IN;
+
+  const parsed = idsSchema.safeParse(ids);
+  if (!parsed.success) return { error: "Invalid selection." };
+
+  try {
+    const count = await deleteOwnedApplications(parsed.data, session.user.id);
+    revalidateApplications();
+    return { count };
+  } catch (error) {
+    console.error("bulkDelete failed", error);
+    return { error: "Could not delete the applications. Please try again." };
+  }
 }

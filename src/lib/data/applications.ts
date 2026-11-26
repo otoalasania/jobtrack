@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, inArray, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { applications, statusHistory } from "@/db/schema";
@@ -211,4 +211,38 @@ export async function deleteOwnedApplication(id: string, userId: string) {
     .returning({ id: applications.id });
 
   return deleted.length > 0;
+}
+
+// Bulk actions from the table. Ids that aren't this user's simply match nothing.
+export async function updateOwnedApplicationsStatus(
+  ids: string[],
+  userId: string,
+  status: ApplicationStatus,
+) {
+  const owned = and(inArray(applications.id, ids), eq(applications.userId, userId));
+
+  // Only rows whose status actually changes get a history entry.
+  const changing = await db
+    .select({ id: applications.id })
+    .from(applications)
+    .where(and(owned, sql`${applications.status} <> ${status}`));
+  if (changing.length === 0) return 0;
+
+  const changingIds = changing.map((row) => row.id);
+  await db.batch([
+    db
+      .update(applications)
+      .set({ status })
+      .where(and(inArray(applications.id, changingIds), eq(applications.userId, userId))),
+    db.insert(statusHistory).values(changingIds.map((applicationId) => ({ applicationId, status }))),
+  ]);
+  return changingIds.length;
+}
+
+export async function deleteOwnedApplications(ids: string[], userId: string) {
+  const deleted = await db
+    .delete(applications)
+    .where(and(inArray(applications.id, ids), eq(applications.userId, userId)))
+    .returning({ id: applications.id });
+  return deleted.length;
 }
