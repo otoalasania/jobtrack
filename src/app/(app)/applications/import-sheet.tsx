@@ -3,35 +3,32 @@
 import { useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
 import { ArrowLeftIcon, CheckCircle2Icon, FileUpIcon, Loader2Icon, SparklesIcon } from "lucide-react";
-import { importApplications, suggestImportMapping } from "@/actions/import";
+import { cleanImportRows, importApplications } from "@/actions/import";
+import type { CleanedRow } from "@/lib/ai/clean-rows";
 import {
+  CLEAN_BATCH_SIZE,
   guessTargets,
-  IMPORT_TARGETS,
   MAX_IMPORT_CHUNK,
   MAX_IMPORT_ROWS,
   type ImportTarget,
 } from "@/lib/import/columns";
-import { buildRows } from "@/lib/import/build-rows";
+import { buildRows, rowFromCleaned, type ImportRow } from "@/lib/import/build-rows";
 import { parseClipboardTable } from "@/lib/import/clipboard";
 import type { Table } from "@/lib/import/links";
 import { readSpreadsheetFile } from "@/lib/import/spreadsheet-file";
 import { detectDayOrder, type DayOrder } from "@/lib/import/values";
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-
-const targetItems = Object.entries(IMPORT_TARGETS).map(([value, label]) => ({ value, label }));
-const dayOrderItems = [
-  { value: "day-first", label: "Day first (26/11/2026)" },
-  { value: "month-first", label: "Month first (11/26/2026)" },
-];
+import { ImportMapping } from "./import-mapping";
+import { ImportReview, SkippedRows } from "./import-review";
 
 type Result = { imported: number; skipped: number; invalid: number };
+type Mode = "ai" | "manual";
 
-type AiStatus = "idle" | "matching" | "done" | "failed";
+// The sheet's first data row is row 2 (row 1 is the header).
+const lineOf = (index: number) => index + 2;
 
 function dayOrderFor(rows: string[][], targets: ImportTarget[]) {
   const dateValues = rows.flatMap((row) =>
@@ -50,20 +47,25 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   const [table, setTable] = useState<Table | null>(null);
   const [targets, setTargets] = useState<ImportTarget[]>([]);
   const [dayOrder, setDayOrder] = useState<DayOrder>("day-first");
+  const [mode, setMode] = useState<Mode>("ai");
+  const [cleaning, setCleaning] = useState<{ done: number; total: number } | null>(null);
+  const [cleaned, setCleaned] = useState<Map<number, ImportRow> | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  const [aiStatus, setAiStatus] = useState<AiStatus>("idle");
-  // Lets a slow AI answer be ignored if you already moved on or changed a column yourself.
+  // Lets a slow AI answer be ignored once you went back or closed the panel.
   const aiRequest = useRef(0);
-  const touched = useRef(false);
 
   function reset() {
     aiRequest.current++;
-    setAiStatus("idle");
     setPasted("");
     setTable(null);
     setTargets([]);
+    setMode("ai");
+    setCleaning(null);
+    setCleaned(null);
+    setAiNote(null);
     setError(null);
     setProgress(null);
     setResult(null);
@@ -72,8 +74,10 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   // Back to the paste/upload step, keeping what you pasted.
   function goBack() {
     aiRequest.current++;
-    setAiStatus("idle");
     setTable(null);
+    setCleaning(null);
+    setCleaned(null);
+    setAiNote(null);
     setError(null);
   }
 
@@ -93,52 +97,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     loadTable(table.headers, table.rows);
   }
 
-  function loadTable(headers: string[] | undefined, rows: string[][]) {
-    setError(null);
-
-    if (!headers || rows.length === 0) {
-      setError("We need a header row and at least one row of data.");
-      return;
-    }
-    if (rows.length > MAX_IMPORT_ROWS) {
-      setError(`That's ${rows.length} rows. You can import up to ${MAX_IMPORT_ROWS} at once.`);
-      return;
-    }
-
-    // Show a quick guess right away, then let AI improve it.
-    const guessed = guessTargets(headers);
-    setTable({ headers, rows });
-    setTargets(guessed);
-    setDayOrder(dayOrderFor(rows, guessed));
-    touched.current = false;
-    matchWithAi(headers, rows);
-  }
-
-  async function matchWithAi(headers: string[], rows: string[][]) {
-    if (headers.length > 60) return;
-    const request = ++aiRequest.current;
-    setAiStatus("matching");
-
-    const samples = rows
-      .filter((row) => row.some((value) => value.trim()))
-      .slice(0, 3)
-      .map((row) => headers.map((_, i) => (row[i] ?? "").slice(0, 300)));
-    const response = await suggestImportMapping({
-      headers: headers.map((header) => header.slice(0, 200)),
-      samples,
-    });
-
-    if (request !== aiRequest.current) return;
-    if (!response.targets) {
-      setAiStatus("failed");
-      return;
-    }
-    setAiStatus("done");
-    if (touched.current) return;
-    setTargets(response.targets);
-    setDayOrder(dayOrderFor(rows, response.targets));
-  }
-
   async function loadFile(file: File) {
     setError(null);
     try {
@@ -154,16 +112,91 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     }
   }
 
-  const preview = useMemo(
+  function loadTable(headers: string[] | undefined, rows: string[][]) {
+    setError(null);
+    if (!headers || rows.length === 0) {
+      setError("We need a header row and at least one row of data.");
+      return;
+    }
+    if (rows.length > MAX_IMPORT_ROWS) {
+      setError(`That's ${rows.length} rows. You can import up to ${MAX_IMPORT_ROWS} at once.`);
+      return;
+    }
+
+    // The keyword guess is the fallback for anything the AI can't handle.
+    const guessed = guessTargets(headers);
+    setTable({ headers, rows });
+    setTargets(guessed);
+    setDayOrder(dayOrderFor(rows, guessed));
+    cleanWithAi({ headers, rows });
+  }
+
+  async function cleanWithAi({ headers, rows }: Table) {
+    const request = ++aiRequest.current;
+    setMode("ai");
+    setCleaned(null);
+    setAiNote(null);
+    setCleaning({ done: 0, total: rows.length });
+
+    const batches: { row: number; cells: string[] }[][] = [];
+    for (let start = 0; start < rows.length; start += CLEAN_BATCH_SIZE) {
+      batches.push(
+        rows.slice(start, start + CLEAN_BATCH_SIZE).map((cells, i) => ({
+          row: lineOf(start + i),
+          cells: headers.map((_, column) => (cells[column] ?? "").slice(0, 1000)),
+        })),
+      );
+    }
+
+    const results = new Map<number, ImportRow>();
+    let done = 0;
+    let notSetUp = false;
+
+    // A few batches at a time: faster than one by one, gentler than all at once.
+    let next = 0;
+    async function worker() {
+      while (next < batches.length && !notSetUp) {
+        const batch = batches[next++];
+        const response = await cleanImportRows({ headers: headers.map((h) => h.slice(0, 200)), rows: batch });
+        if (request !== aiRequest.current) return;
+        if (response.error?.includes("isn't set up")) notSetUp = true;
+        response.rows?.forEach((row: CleanedRow) => results.set(row.row, rowFromCleaned(row, row.row)));
+        done += batch.length;
+        setCleaning({ done, total: rows.length });
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(3, batches.length) }, worker));
+    if (request !== aiRequest.current) return;
+
+    setCleaning(null);
+    if (results.size === 0) {
+      setMode("manual");
+      setAiNote(
+        notSetUp
+          ? "AI isn't set up, so match the columns yourself."
+          : "AI couldn't read your sheet, so match the columns yourself.",
+      );
+      return;
+    }
+
+    const missed = rows.length - results.size;
+    if (missed > 0) {
+      setAiNote(`AI couldn't read ${missed} ${missed === 1 ? "row" : "rows"}; those were matched by column names.`);
+    }
+    setCleaned(results);
+  }
+
+  const manualRows = useMemo(
     () => (table ? buildRows(table.headers, table.rows, targets, dayOrder) : []),
     [table, targets, dayOrder],
   );
-  const ready = preview.filter((row) => row.errors.length === 0);
-  const broken = preview.filter((row) => row.errors.length > 0);
-  const usesDates = targets.includes("appliedAt") || targets.includes("followUpAt");
+  // AI rows where we have them, the column-name guess for anything the AI missed.
+  const rows =
+    mode === "ai" && cleaned ? manualRows.map((row) => cleaned.get(row.line) ?? row) : manualRows;
+  const ready = rows.filter((row) => row.errors.length === 0);
+  const broken = rows.filter((row) => row.errors.length > 0);
 
   function setTarget(column: number, target: ImportTarget) {
-    touched.current = true;
     setTargets((current) =>
       current.map((existing, i) => {
         if (i === column) return target;
@@ -185,9 +218,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       const response = await importApplications(chunk);
       if (response.error) {
         setError(
-          imported > 0
-            ? `${response.error} ${imported} applications were already imported.`
-            : response.error,
+          imported > 0 ? `${response.error} ${imported} applications were already imported.` : response.error,
         );
         setProgress(null);
         return;
@@ -202,6 +233,13 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   }
 
   const importing = progress !== null;
+  const description = result
+    ? "All done."
+    : cleaning
+      ? "Reading your sheet…"
+      : table
+        ? "Check everything looks right, then import."
+        : "Bring in the applications you already track in a spreadsheet.";
 
   return (
     <Sheet
@@ -209,16 +247,10 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       onOpenChange={(next) => !importing && onOpenChange(next)}
       onOpenChangeComplete={(isOpen) => !isOpen && reset()}
     >
-      <SheetContent className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
+      <SheetContent className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-3xl">
         <SheetHeader className="px-5 pt-5 pb-4">
           <SheetTitle className="text-lg">Import applications</SheetTitle>
-          <SheetDescription>
-            {result
-              ? "All done."
-              : table
-                ? "Check that each column goes to the right place."
-                : "Bring in the applications you already track in a spreadsheet."}
-          </SheetDescription>
+          <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
 
         <div className="flex-1 overflow-y-auto px-5 pb-6">
@@ -233,119 +265,64 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
                 {result.invalid > 0 && <p>{result.invalid} skipped because company or role was missing.</p>}
               </div>
             </div>
+          ) : table && cleaning ? (
+            <div className="grid justify-items-center gap-4 py-16 text-center">
+              <SparklesIcon className="size-8 text-muted-foreground" />
+              <div>
+                <p className="font-medium">AI is reading your rows</p>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {cleaning.done} of {cleaning.total}
+                </p>
+              </div>
+              <div className="h-1.5 w-64 overflow-hidden rounded-full bg-muted">
+                <div
+                  className="h-full rounded-full bg-foreground transition-[width] duration-500"
+                  style={{ width: `${Math.max(5, (cleaning.done / cleaning.total) * 100)}%` }}
+                />
+              </div>
+              <p className="max-w-sm text-xs text-muted-foreground">
+                It picks the right fields, reads dates and salaries, and moves extra info into notes.
+              </p>
+            </div>
           ) : table ? (
-            <div className="grid gap-6">
-              {aiStatus === "matching" && (
-                <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm">
-                  <Loader2Icon className="size-4 animate-spin" /> AI is matching your columns…
-                </p>
+            <div className="grid gap-5">
+              {mode === "ai" && cleaned ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3 text-sm">
+                  <p className="flex items-center gap-2">
+                    <SparklesIcon className="size-4" /> AI cleaned your rows. Hover a row to see its notes.
+                  </p>
+                  <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setMode("manual")}>
+                    Match columns myself
+                  </Button>
+                </div>
+              ) : (
+                cleaned && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3 text-sm">
+                    <p>You&apos;re matching columns yourself.</p>
+                    <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setMode("ai")}>
+                      <SparklesIcon /> Use the AI result
+                    </Button>
+                  </div>
+                )
               )}
-              {aiStatus === "done" && (
-                <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm">
-                  <SparklesIcon className="size-4" /> Matched by AI. Change anything that looks wrong.
-                </p>
-              )}
+              {aiNote && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{aiNote}</p>}
 
-              {aiStatus === "failed" && (
-                <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
-                  Matched by column names. Please check each one.
-                </p>
-              )}
-
-              <section className="grid gap-2">
-                <h3 className="font-medium">Your columns</h3>
-                <ul className="divide-y rounded-xl border">
-                  {table.headers.map((header, column) => {
-                    const sample = table.rows.find((row) => row[column]?.trim())?.[column];
-                    return (
-                      <li key={column} className="grid grid-cols-[1fr_11rem] items-center gap-3 px-4 py-2.5">
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium">{header || `Column ${column + 1}`}</p>
-                          <p className="truncate text-xs text-muted-foreground">{sample ?? "empty"}</p>
-                        </div>
-                        <Select
-                          items={targetItems}
-                          value={targets[column]}
-                          onValueChange={(value) => value && setTarget(column, value as ImportTarget)}
-                        >
-                          <SelectTrigger className="w-full" aria-label={`Import "${header}" as`}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {targetItems.map((item) => (
-                              <SelectItem key={item.value} value={item.value}>
-                                {item.label}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="text-xs text-muted-foreground">
-                  &quot;Add to notes&quot; keeps columns we don&apos;t have, like &quot;Recruiter: Anna&quot;.
-                </p>
-              </section>
-
-              {usesDates && (
-                <section className="grid gap-2">
-                  <Label>How are dates written?</Label>
-                  <Select
-                    items={dayOrderItems}
-                    value={dayOrder}
-                    onValueChange={(value) => value && setDayOrder(value as DayOrder)}
-                  >
-                    <SelectTrigger className="w-full sm:w-64">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {dayOrderItems.map((item) => (
-                        <SelectItem key={item.value} value={item.value}>
-                          {item.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </section>
+              {mode === "manual" && (
+                <ImportMapping
+                  table={table}
+                  targets={targets}
+                  onTargetChange={setTarget}
+                  dayOrder={dayOrder}
+                  onDayOrderChange={setDayOrder}
+                />
               )}
 
               <section className="grid gap-2">
                 <h3 className="font-medium">
                   Preview <span className="font-normal text-muted-foreground">· {ready.length} ready</span>
                 </h3>
-                {ready.length > 0 && (
-                  <ul className="divide-y rounded-xl border text-sm">
-                    {ready.slice(0, 5).map((row) => (
-                      <li key={row.line} className="flex items-center justify-between gap-3 px-4 py-2.5">
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{row.values.company}</p>
-                          <p className="truncate text-muted-foreground">{row.values.role}</p>
-                        </div>
-                        <StatusBadge status={row.values.status ?? "applied"} />
-                      </li>
-                    ))}
-                    {ready.length > 5 && (
-                      <li className="px-4 py-2.5 text-muted-foreground">and {ready.length - 5} more…</li>
-                    )}
-                  </ul>
-                )}
-
-                {broken.length > 0 && (
-                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
-                    <p className="font-medium">
-                      {broken.length} {broken.length === 1 ? "row" : "rows"} will be skipped
-                    </p>
-                    <ul className="mt-1 list-disc pl-5">
-                      {broken.slice(0, 5).map((row) => (
-                        <li key={row.line}>
-                          Row {row.line}: {row.errors.join(", ")}
-                        </li>
-                      ))}
-                    </ul>
-                    {broken.length > 5 && <p className="mt-1">and {broken.length - 5} more.</p>}
-                  </div>
-                )}
+                <ImportReview rows={ready} />
+                <SkippedRows rows={broken} />
               </section>
             </div>
           ) : (
@@ -417,10 +394,18 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               <Button variant="ghost" onClick={goBack} disabled={importing}>
                 <ArrowLeftIcon /> Back
               </Button>
-              <Button className="ml-auto" onClick={handleImport} disabled={importing || ready.length === 0}>
-                {importing
-                  ? `Importing ${progress} of ${ready.length}…`
-                  : `Import ${ready.length} ${ready.length === 1 ? "application" : "applications"}`}
+              <Button
+                className="ml-auto"
+                onClick={handleImport}
+                disabled={importing || cleaning !== null || ready.length === 0}
+              >
+                {importing ? (
+                  <>
+                    <Loader2Icon className="animate-spin" /> Importing {progress} of {ready.length}…
+                  </>
+                ) : (
+                  `Import ${ready.length} ${ready.length === 1 ? "application" : "applications"}`
+                )}
               </Button>
             </>
           ) : (
