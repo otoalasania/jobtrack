@@ -1,9 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Papa from "papaparse";
-import { ArrowLeftIcon, CheckCircle2Icon, FileUpIcon } from "lucide-react";
-import { importApplications } from "@/actions/import";
+import { ArrowLeftIcon, CheckCircle2Icon, FileUpIcon, Loader2Icon, SparklesIcon } from "lucide-react";
+import { importApplications, suggestImportMapping } from "@/actions/import";
 import {
   guessTargets,
   IMPORT_TARGETS,
@@ -12,6 +12,9 @@ import {
   type ImportTarget,
 } from "@/lib/import/columns";
 import { buildRows } from "@/lib/import/build-rows";
+import { parseClipboardTable } from "@/lib/import/clipboard";
+import type { Table } from "@/lib/import/links";
+import { readSpreadsheetFile } from "@/lib/import/spreadsheet-file";
 import { detectDayOrder, type DayOrder } from "@/lib/import/values";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -26,8 +29,16 @@ const dayOrderItems = [
   { value: "month-first", label: "Month first (11/26/2026)" },
 ];
 
-type Table = { headers: string[]; rows: string[][] };
 type Result = { imported: number; skipped: number; invalid: number };
+
+type AiStatus = "idle" | "matching" | "done" | "failed";
+
+function dayOrderFor(rows: string[][], targets: ImportTarget[]) {
+  const dateValues = rows.flatMap((row) =>
+    targets.flatMap((target, i) => (target === "appliedAt" || target === "followUpAt" ? [row[i] ?? ""] : [])),
+  );
+  return detectDayOrder(dateValues);
+}
 
 type ImportSheetProps = {
   open: boolean;
@@ -42,8 +53,14 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [aiStatus, setAiStatus] = useState<AiStatus>("idle");
+  // Lets a slow AI answer be ignored if you already moved on or changed a column yourself.
+  const aiRequest = useRef(0);
+  const touched = useRef(false);
 
   function reset() {
+    aiRequest.current++;
+    setAiStatus("idle");
     setPasted("");
     setTable(null);
     setTargets([]);
@@ -52,11 +69,32 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     setResult(null);
   }
 
-  function loadText(text: string) {
+  // Back to the paste/upload step, keeping what you pasted.
+  function goBack() {
+    aiRequest.current++;
+    setAiStatus("idle");
+    setTable(null);
     setError(null);
+  }
+
+  function loadText(text: string) {
     // Papa works out the separator itself: commas from a CSV file, tabs when pasted from a sheet.
     const { data } = Papa.parse<string[]>(text.trim(), { skipEmptyLines: "greedy" });
     const [headers, ...rows] = data;
+    loadTable(headers, rows);
+  }
+
+  function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
+    const html = event.clipboardData.getData("text/html");
+    const table = html.includes("<table") ? parseClipboardTable(html) : null;
+    if (!table) return; // plain text: let the normal paste happen
+
+    event.preventDefault();
+    loadTable(table.headers, table.rows);
+  }
+
+  function loadTable(headers: string[] | undefined, rows: string[][]) {
+    setError(null);
 
     if (!headers || rows.length === 0) {
       setError("We need a header row and at least one row of data.");
@@ -67,18 +105,53 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       return;
     }
 
+    // Show a quick guess right away, then let AI improve it.
     const guessed = guessTargets(headers);
-    const dateValues = rows.flatMap((row) =>
-      guessed.flatMap((target, i) => (target === "appliedAt" || target === "followUpAt" ? [row[i] ?? ""] : [])),
-    );
-
     setTable({ headers, rows });
     setTargets(guessed);
-    setDayOrder(detectDayOrder(dateValues));
+    setDayOrder(dayOrderFor(rows, guessed));
+    touched.current = false;
+    matchWithAi(headers, rows);
+  }
+
+  async function matchWithAi(headers: string[], rows: string[][]) {
+    if (headers.length > 60) return;
+    const request = ++aiRequest.current;
+    setAiStatus("matching");
+
+    const samples = rows
+      .filter((row) => row.some((value) => value.trim()))
+      .slice(0, 3)
+      .map((row) => headers.map((_, i) => (row[i] ?? "").slice(0, 300)));
+    const response = await suggestImportMapping({
+      headers: headers.map((header) => header.slice(0, 200)),
+      samples,
+    });
+
+    if (request !== aiRequest.current) return;
+    if (!response.targets) {
+      setAiStatus("failed");
+      return;
+    }
+    setAiStatus("done");
+    if (touched.current) return;
+    setTargets(response.targets);
+    setDayOrder(dayOrderFor(rows, response.targets));
   }
 
   async function loadFile(file: File) {
-    loadText(await file.text());
+    setError(null);
+    try {
+      const table = await readSpreadsheetFile(file);
+      if (!table) {
+        setError("That file looks empty.");
+        return;
+      }
+      loadTable(table.headers, table.rows);
+    } catch (error) {
+      console.error("Could not read file", error);
+      setError("We couldn't read that file. Try saving it as .xlsx or .csv.");
+    }
   }
 
   const preview = useMemo(
@@ -90,6 +163,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   const usesDates = targets.includes("appliedAt") || targets.includes("followUpAt");
 
   function setTarget(column: number, target: ImportTarget) {
+    touched.current = true;
     setTargets((current) =>
       current.map((existing, i) => {
         if (i === column) return target;
@@ -161,6 +235,23 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
             </div>
           ) : table ? (
             <div className="grid gap-6">
+              {aiStatus === "matching" && (
+                <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm">
+                  <Loader2Icon className="size-4 animate-spin" /> AI is matching your columns…
+                </p>
+              )}
+              {aiStatus === "done" && (
+                <p className="flex items-center gap-2 rounded-lg bg-muted p-3 text-sm">
+                  <SparklesIcon className="size-4" /> Matched by AI. Change anything that looks wrong.
+                </p>
+              )}
+
+              {aiStatus === "failed" && (
+                <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">
+                  Matched by column names. Please check each one.
+                </p>
+              )}
+
               <section className="grid gap-2">
                 <h3 className="font-medium">Your columns</h3>
                 <ul className="divide-y rounded-xl border">
@@ -262,12 +353,14 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               <section className="grid gap-2">
                 <Label htmlFor="import-paste">Paste from Google Sheets or Excel</Label>
                 <p className="text-sm text-muted-foreground">
-                  Select your table including the header row, copy it, and paste it here.
+                  Select your table including the header row, copy it, and paste it here. Links
+                  inside cells come along too.
                 </p>
                 <Textarea
                   id="import-paste"
                   value={pasted}
                   onChange={(event) => setPasted(event.target.value)}
+                  onPaste={handlePaste}
                   rows={8}
                   className="max-h-80 font-mono text-xs"
                   placeholder={"Company\tRole\tStatus\tDate applied\nAcme\tFrontend Developer\tApplied\t20/11/2026"}
@@ -288,13 +381,14 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
 
               <label className="grid cursor-pointer justify-items-center gap-2 rounded-xl border border-dashed p-8 text-center transition-colors hover:bg-muted/50">
                 <FileUpIcon className="size-6 text-muted-foreground" />
-                <span className="font-medium">Upload a CSV file</span>
+                <span className="font-medium">Upload an Excel or CSV file</span>
                 <span className="text-sm text-muted-foreground">
-                  In Google Sheets: File → Download → Comma-separated values (.csv)
+                  In Google Sheets: File → Download → Microsoft Excel (.xlsx). Excel files keep the
+                  links in your cells, CSV files don&apos;t.
                 </span>
                 <input
                   type="file"
-                  accept=".csv,.tsv,.txt,text/csv"
+                  accept=".xlsx,.xls,.csv,.tsv,.txt"
                   className="sr-only"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
@@ -320,7 +414,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
             </Button>
           ) : table ? (
             <>
-              <Button variant="ghost" onClick={() => setTable(null)} disabled={importing}>
+              <Button variant="ghost" onClick={goBack} disabled={importing}>
                 <ArrowLeftIcon /> Back
               </Button>
               <Button className="ml-auto" onClick={handleImport} disabled={importing || ready.length === 0}>
