@@ -7,7 +7,7 @@ import { auth } from "@/lib/auth";
 import { insertApplicationsSkippingDuplicates } from "@/lib/data/applications";
 import { applicationSchema } from "@/lib/validations/application";
 import { CLEAN_BATCH_SIZE, MAX_IMPORT_CHUNK } from "@/lib/import/columns";
-import { isAutofillConfigured } from "@/lib/ai/extract-application";
+import { isAiConfigured } from "@/lib/ai/model";
 import { cleanRows, type CleanedRow } from "@/lib/ai/clean-rows";
 
 const chunkSchema = z.array(applicationSchema).min(1).max(MAX_IMPORT_CHUNK);
@@ -47,7 +47,7 @@ export type CleanResult = { rows?: CleanedRow[]; error?: string };
 export async function cleanImportRows(input: unknown): Promise<CleanResult> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "You must be signed in." };
-  if (!isAutofillConfigured()) return { error: "AI isn't set up on this server." };
+  if (!isAiConfigured()) return { error: "AI isn't set up on this server." };
 
   const parsed = cleanInputSchema.safeParse(input);
   if (!parsed.success) return { error: "That sheet is too big for AI cleaning." };

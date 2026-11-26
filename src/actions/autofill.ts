@@ -3,11 +3,8 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
-import {
-  extractApplication,
-  isAutofillConfigured,
-  type ExtractedApplication,
-} from "@/lib/ai/extract-application";
+import { extractApplication, type ExtractedApplication } from "@/lib/ai/extract-application";
+import { isAiConfigured } from "@/lib/ai/model";
 
 const postingSchema = z
   .string()
@@ -21,7 +18,7 @@ export async function autofillFromPosting(posting: unknown): Promise<AutofillRes
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "You must be signed in." };
 
-  if (!isAutofillConfigured()) {
+  if (!isAiConfigured()) {
     return { error: "AI autofill isn't set up on this server." };
   }
 

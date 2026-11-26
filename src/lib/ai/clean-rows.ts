@@ -1,9 +1,7 @@
 import { generateText, Output } from "ai";
-import { google } from "@ai-sdk/google";
 import { z } from "zod";
 import { APPLICATION_STATUSES } from "@/lib/application-status";
-
-const model = google("gemini-flash-latest");
+import { withModelFallback } from "./model";
 
 const cleanedRowSchema = z.object({
   row: z.number().int().describe("The row number you were given"),
@@ -31,7 +29,7 @@ For every row return:
 - status: saved (not applied yet), applied (sent, waiting, no answer, ghosted), interview (any call, screen, test or interview round), offer, rejected (rejected, declined, closed). If unclear and the row looks like a sent application, use applied.
 - url: the job or application link if there is one, else null.
 - location: city / country / "Remote" / "Hybrid, City". Merge columns like City + Country.
-- source: where the job was found (LinkedIn, Indeed, Referral, Company website, Recruiter…).
+- source: where the job was found, as a short name: LinkedIn, Indeed, Glassdoor, Referral, Company website, Recruiter, Job fair, or the job board's name. Details like who referred them go in notes.
 - salaryMin, salaryMax: yearly numbers. "60k" is 60000. A single number goes in both. null if none.
 - appliedAt, followUpAt: dates as YYYY-MM-DD. Read any format. A date without a year is the most recent such date that is not in the future (allow up to a month ahead for follow-ups). Use the other rows to tell day/month order apart.
 - notes: anything else useful, as short "Label: value" lines (recruiter, contact, next step, comments). Leave out empty values, row numbers, checkboxes and values you already used above. null if nothing is left.
@@ -53,13 +51,16 @@ export async function cleanRows(headers: string[], rows: { row: number; cells: s
     ),
   }));
 
-  const { output } = await generateText({
-    model,
-    output: Output.object({ schema: z.object({ rows: z.array(cleanedRowSchema) }) }),
-    system: instructions(today),
-    prompt: JSON.stringify(input),
-    maxRetries: 1,
-  });
+  const { output } = await withModelFallback((model, abortSignal) =>
+    generateText({
+      model,
+      output: Output.object({ schema: z.object({ rows: z.array(cleanedRowSchema) }) }),
+      system: instructions(today),
+      prompt: JSON.stringify(input),
+      maxRetries: 1,
+      abortSignal,
+    }),
+  );
 
   // Models can drift from the format, so anything off is dropped instead of trusted.
   const wanted = new Set(rows.map((r) => r.row));
