@@ -1,12 +1,12 @@
 # JobTrack v1
-- [ ] Day 1: setup + schema
-- [ ] Day 2: auth
-- [ ] Day 3: create application
-- [ ] Day 4: list / edit / delete
-- [ ] Day 5: filters + search + pagination
-- [ ] Day 6: dashboard
-- [ ] Day 7: REST API
-- [ ] Day 8: AI autofill
-- [ ] Day 9: performance + polish
+- [x] Day 1: setup + schema
+- [x] Day 2: auth
+- [x] Day 3: create application
+- [x] Day 4: list / edit / delete
+- [x] Day 5: filters + search + pagination
+- [x] Day 6: dashboard
+- [x] Day 7: REST API
+- [x] Day 8: AI autofill
+- [x] Day 9: performance + polish
 - [ ] Day 10: deploy
 - [ ] Day 11: launch
