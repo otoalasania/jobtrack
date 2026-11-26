@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ApplicationForm } from "./application-form";
+import { createApplication } from "@/actions/applications";
+import { ApplicationForm } from "@/components/application-form";
 
 export const metadata = { title: "New application · JobTrack" };
 
@@ -13,7 +14,7 @@ export default function NewApplicationPage() {
         ← Back to applications
       </Link>
       <h1 className="mt-4 mb-6 text-2xl font-semibold">New application</h1>
-      <ApplicationForm />
+      <ApplicationForm action={createApplication} />
     </main>
   );
 }

@@ -5,19 +5,10 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { applications } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { STATUS_LABELS, type ApplicationStatus } from "@/lib/application-status";
-import { Badge } from "@/components/ui/badge";
+import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata = { title: "Applications · JobTrack" };
-
-const statusVariant: Record<ApplicationStatus, "default" | "secondary" | "destructive" | "outline"> = {
-  saved: "outline",
-  applied: "secondary",
-  interview: "secondary",
-  offer: "default",
-  rejected: "destructive",
-};
 
 export default async function ApplicationsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -48,14 +39,19 @@ export default async function ApplicationsPage() {
           No applications yet. Add your first one.
         </p>
       ) : (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y overflow-hidden rounded-xl border">
           {rows.map((row) => (
-            <li key={row.id} className="flex items-center justify-between gap-4 p-4">
-              <div className="min-w-0">
-                <p className="truncate font-medium">{row.company}</p>
-                <p className="truncate text-sm text-muted-foreground">{row.role}</p>
-              </div>
-              <Badge variant={statusVariant[row.status]}>{STATUS_LABELS[row.status]}</Badge>
+            <li key={row.id}>
+              <Link
+                href={`/applications/${row.id}`}
+                className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/50"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{row.company}</p>
+                  <p className="truncate text-sm text-muted-foreground">{row.role}</p>
+                </div>
+                <StatusBadge status={row.status} />
+              </Link>
             </li>
           ))}
         </ul>

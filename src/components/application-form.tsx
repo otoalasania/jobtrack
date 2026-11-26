@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createApplication } from "@/actions/applications";
+import type { ApplicationActionResult } from "@/actions/applications";
 import {
   APPLICATION_STATUSES,
   STATUS_LABELS,
@@ -30,7 +30,30 @@ const statusItems = APPLICATION_STATUSES.map((value) => ({
   label: STATUS_LABELS[value],
 }));
 
-export function ApplicationForm() {
+const emptyValues: ApplicationFormInput = {
+  company: "",
+  role: "",
+  url: "",
+  status: "saved",
+  salaryMin: "",
+  salaryMax: "",
+  location: "",
+  notes: "",
+  appliedAt: "",
+  followUpAt: "",
+};
+
+type ApplicationFormProps = {
+  action: (input: unknown) => Promise<ApplicationActionResult>;
+  defaultValues?: ApplicationFormInput;
+  submitLabel?: string;
+};
+
+export function ApplicationForm({
+  action,
+  defaultValues = emptyValues,
+  submitLabel = "Save application",
+}: ApplicationFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -41,23 +64,12 @@ export function ApplicationForm() {
     formState: { errors, isSubmitting },
   } = useForm<ApplicationFormInput, unknown, ApplicationInput>({
     resolver: zodResolver(applicationSchema),
-    defaultValues: {
-      company: "",
-      role: "",
-      url: "",
-      status: "saved",
-      salaryMin: "",
-      salaryMax: "",
-      location: "",
-      notes: "",
-      appliedAt: "",
-      followUpAt: "",
-    },
+    defaultValues,
   });
 
   async function onSubmit(values: ApplicationInput) {
     setServerError(null);
-    const result = await createApplication(values);
+    const result = await action(values);
     if (!result) return;
 
     if (result.fieldErrors) {
@@ -193,7 +205,7 @@ export function ApplicationForm() {
 
       <div className="flex justify-end">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Saving…" : "Save application"}
+          {isSubmitting ? "Saving…" : submitLabel}
         </Button>
       </div>
     </form>
