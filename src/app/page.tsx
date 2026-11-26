@@ -1,68 +1,172 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { BriefcaseIcon, CalendarClockIcon, ListFilterIcon, SparklesIcon } from "lucide-react";
+import {
+  BarChart3Icon,
+  BellIcon,
+  BriefcaseIcon,
+  CheckSquareIcon,
+  FileSpreadsheetIcon,
+  KanbanIcon,
+  SparklesIcon,
+} from "lucide-react";
 import { auth } from "@/lib/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoButton } from "@/components/demo-button";
+import { ProductPreview } from "./product-preview";
 
 const features = [
   {
-    icon: ListFilterIcon,
-    title: "Everything in one list",
-    text: "Search and filter every application by company, role or status.",
+    icon: FileSpreadsheetIcon,
+    title: "Bring your spreadsheet",
+    text: "Upload a CSV or Excel file, or paste from Google Sheets. AI sorts out the columns, dates and links for you.",
   },
   {
-    icon: CalendarClockIcon,
-    title: "Never miss a follow-up",
-    text: "Set follow-up dates and see what's coming up on your dashboard.",
+    icon: KanbanIcon,
+    title: "Table or board",
+    text: "A fast table for scanning a hundred jobs, or a board where you drag a card from Applied to Interview.",
   },
   {
     icon: SparklesIcon,
-    title: "Autofill with AI",
-    text: "Paste a job posting and the form fills itself in.",
+    title: "Autofill from a posting",
+    text: "Paste the job ad and the company, role, salary and location fill themselves in.",
+  },
+  {
+    icon: BellIcon,
+    title: "Never forget a follow-up",
+    text: "Set a date and it shows up on your dashboard, highlighted when it's close.",
+  },
+  {
+    icon: BarChart3Icon,
+    title: "See what's working",
+    text: "Applications per week, and how many of them turned into interviews and offers.",
+  },
+  {
+    icon: CheckSquareIcon,
+    title: "Edit in bulk",
+    text: "Select a bunch of rows to change their status, delete them or export them as CSV.",
   },
 ];
 
-export default async function Home() {
+const steps = [
+  { title: "Add your jobs", text: "Import the sheet you already have, or add jobs one by one in seconds." },
+  { title: "Keep them moving", text: "Update a status in one click as you hear back. Every change is saved." },
+  { title: "Learn from it", text: "Your dashboard shows your pace and which applications get answers." },
+];
+
+export default async function Home({ searchParams }: PageProps<"/">) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) redirect("/dashboard");
 
+  const { demo } = await searchParams;
+
   return (
     <div className="flex flex-1 flex-col">
-      <header className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-6">
+      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
         <span className="flex items-center gap-2 font-semibold">
           <BriefcaseIcon className="size-5" /> JobTrack
         </span>
-        <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
-          Log in
-        </Link>
+        <nav className="flex items-center gap-1">
+          <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
+            Log in
+          </Link>
+          <Link href="/signup" className={buttonVariants()}>
+            Sign up
+          </Link>
+        </nav>
       </header>
 
-      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-16">
-        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-          Keep your job search organized.
-        </h1>
-        <p className="mt-4 max-w-xl text-lg text-muted-foreground">
-          Track every application, where it stands and when to follow up. No more spreadsheets.
-        </p>
-        <div className="mt-8 flex gap-3">
-          <Link href="/signup" className={buttonVariants({ size: "lg" })}>
-            Get started
-          </Link>
-          <DemoButton />
-        </div>
+      <main className="flex-1">
+        <section className="mx-auto w-full max-w-6xl px-6 pt-16 pb-12 text-center sm:pt-24">
+          <p className="mx-auto mb-5 w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
+            Free · Bring your own spreadsheet
+          </p>
+          <h1 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            Your job search, finally organized.
+          </h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
+            Track every application, see where each one stands and never miss a follow-up. Import
+            your old sheet in a minute.
+          </p>
 
-        <ul className="mt-20 grid gap-6 sm:grid-cols-3">
-          {features.map((feature) => (
-            <li key={feature.title} className="rounded-xl border p-5">
-              <feature.icon className="size-5 text-muted-foreground" />
-              <p className="mt-3 font-medium">{feature.title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{feature.text}</p>
-            </li>
-          ))}
-        </ul>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/signup" className={buttonVariants({ size: "lg" })}>
+              Get started free
+            </Link>
+            <DemoButton />
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {demo === "failed"
+              ? "Sorry, the demo couldn't start. Please try again."
+              : "The demo needs no sign-up. It's filled with sample jobs."}
+          </p>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-6 pb-24">
+          <ProductPreview />
+        </section>
+
+        <section className="border-t bg-muted/30">
+          <div className="mx-auto w-full max-w-6xl px-6 py-20">
+            <h2 className="text-center text-3xl font-semibold tracking-tight">
+              Everything a spreadsheet can&apos;t do
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
+              All the tools to stay on top of fifty open applications, without the mess.
+            </p>
+            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {features.map((feature) => (
+                <li key={feature.title} className="rounded-xl border bg-background p-6">
+                  <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
+                    <feature.icon className="size-5" />
+                  </span>
+                  <p className="mt-4 font-medium">{feature.title}</p>
+                  <p className="mt-1.5 text-sm text-muted-foreground">{feature.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-6 py-20">
+          <h2 className="text-center text-3xl font-semibold tracking-tight">How it works</h2>
+          <ol className="mt-12 grid gap-8 sm:grid-cols-3">
+            {steps.map((step, index) => (
+              <li key={step.title} className="text-center">
+                <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-foreground font-semibold text-background">
+                  {index + 1}
+                </span>
+                <p className="mt-4 font-medium">{step.title}</p>
+                <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted-foreground">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-6 pb-24">
+          <div className="rounded-2xl bg-foreground px-6 py-14 text-center text-background">
+            <h2 className="text-3xl font-semibold tracking-tight">Ready to get organized?</h2>
+            <p className="mx-auto mt-3 max-w-md text-background/70">
+              It takes a minute to start, and your old spreadsheet comes with you.
+            </p>
+            <Link
+              href="/signup"
+              className={`${buttonVariants({ size: "lg", variant: "secondary" })} mt-8`}
+            >
+              Get started free
+            </Link>
+          </div>
+        </section>
       </main>
+
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted-foreground">
+          <span className="flex items-center gap-2">
+            <BriefcaseIcon className="size-4" /> JobTrack
+          </span>
+          <span>Built with Next.js, Postgres and a bit of AI.</span>
+        </div>
+      </footer>
     </div>
   );
 }
