@@ -21,6 +21,8 @@ export const applications = pgTable(
     salaryMin: integer("salary_min"),
     salaryMax: integer("salary_max"),
     location: text("location"),
+    // Where you found the job: LinkedIn, a referral, the company site…
+    source: text("source"),
 
     appliedAt: timestamp("applied_at"),
     followUpAt: timestamp("follow_up_at"),

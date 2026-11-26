@@ -80,6 +80,7 @@ function toDbValues(data: ApplicationInput) {
     salaryMin: data.salaryMin ?? null,
     salaryMax: data.salaryMax ?? null,
     location: data.location ?? null,
+    source: data.source ?? null,
     notes: data.notes ?? null,
     appliedAt: data.appliedAt ?? null,
     followUpAt: data.followUpAt ?? null,

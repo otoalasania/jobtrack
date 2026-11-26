@@ -30,6 +30,7 @@ export const applicationSchema = z
     salaryMin: optionalSalary,
     salaryMax: optionalSalary,
     location: optionalText(200),
+    source: optionalText(100),
     notes: optionalText(5000),
     appliedAt: optionalDate,
     followUpAt: optionalDate,
