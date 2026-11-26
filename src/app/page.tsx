@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { BriefcaseIcon, CalendarClockIcon, ListFilterIcon, SparklesIcon } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { buttonVariants } from "@/components/ui/button";
+import { DemoButton } from "@/components/demo-button";
 
 const features = [
   {
@@ -49,9 +50,7 @@ export default async function Home() {
           <Link href="/signup" className={buttonVariants({ size: "lg" })}>
             Get started
           </Link>
-          <Link href="/login" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            Log in
-          </Link>
+          <DemoButton />
         </div>
 
         <ul className="mt-20 grid gap-6 sm:grid-cols-3">
