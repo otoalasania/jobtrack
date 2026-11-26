@@ -95,6 +95,24 @@ export async function listApplications(userId: string, filters: ApplicationFilte
   return { rows, total, pageCount: Math.max(1, Math.ceil(total / filters.size)) };
 }
 
+// The board shows every application at once, so it has a much higher cap than a table page.
+export const BOARD_LIMIT = 500;
+
+export async function listBoardApplications(userId: string, query?: string) {
+  const conditions: (SQL | undefined)[] = [eq(applications.userId, userId)];
+  if (query) {
+    const pattern = `%${escapeLike(query)}%`;
+    conditions.push(or(ilike(applications.company, pattern), ilike(applications.role, pattern)));
+  }
+
+  return db
+    .select()
+    .from(applications)
+    .where(and(...conditions))
+    .orderBy(sql`${applications.appliedAt} desc nulls last`, desc(applications.createdAt))
+    .limit(BOARD_LIMIT);
+}
+
 // Cleared optional fields come back as undefined, but Drizzle skips undefined in an update.
 // Turning them into null makes clearing a field actually clear it in the database.
 function toDbValues(data: ApplicationInput) {
@@ -189,15 +207,22 @@ export async function updateOwnedApplicationStatus(
   const owned = and(eq(applications.id, id), eq(applications.userId, userId));
 
   const [current] = await db
-    .select({ status: applications.status })
+    .select({ status: applications.status, appliedAt: applications.appliedAt })
     .from(applications)
     .where(owned)
     .limit(1);
   if (!current) return false;
   if (current.status === status) return true;
 
+  // Moving a saved job to "Applied" means you sent it today, same as in the form.
+  const today = new Date();
+  const appliedAt =
+    status === "applied" && !current.appliedAt
+      ? new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
+      : undefined;
+
   await db.batch([
-    db.update(applications).set({ status }).where(owned),
+    db.update(applications).set({ status, appliedAt }).where(owned),
     db.insert(statusHistory).values({ applicationId: id, status }),
   ]);
   return true;

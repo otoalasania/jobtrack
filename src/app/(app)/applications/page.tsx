@@ -1,7 +1,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getOwnedApplication, listApplications } from "@/lib/data/applications";
+import {
+  getOwnedApplication,
+  listApplications,
+  listBoardApplications,
+} from "@/lib/data/applications";
 import { filtersToParams, parseApplicationFilters } from "@/lib/validations/application-filters";
 import { ApplicationsBoard } from "./applications-board";
 
@@ -13,7 +17,16 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
 
   const params = await searchParams;
   const filters = parseApplicationFilters(params);
-  const { rows, total, pageCount } = await listApplications(session.user.id, filters);
+
+  // The board shows everything at once; the table is paged.
+  const { rows, total, pageCount } =
+    filters.view === "board"
+      ? await listBoardApplications(session.user.id, filters.q).then((rows) => ({
+          rows,
+          total: rows.length,
+          pageCount: 1,
+        }))
+      : await listApplications(session.user.id, filters);
 
   // Asking for page 9 of 3 (e.g. after deleting rows) sends you to the last real page.
   if (filters.page > pageCount) {

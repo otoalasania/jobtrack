@@ -1,9 +1,15 @@
 "use client";
 
 import { Suspense, useRef, useState } from "react";
-import { PlusIcon, UploadIcon } from "lucide-react";
+import Link from "next/link";
+import { KanbanIcon, PlusIcon, TableIcon, UploadIcon } from "lucide-react";
+import { cn } from "cn";
 import type { Application } from "@/db/schema";
-import type { ApplicationFilters as Filters } from "@/lib/validations/application-filters";
+import {
+  filtersToParams,
+  type ApplicationFilters as Filters,
+  type View,
+} from "@/lib/validations/application-filters";
 import { createApplication, updateApplication } from "@/actions/applications";
 import { toFormValues } from "@/lib/application-form-values";
 import { ApplicationForm } from "@/components/application-form";
@@ -11,6 +17,7 @@ import { DeleteApplicationButton } from "@/components/delete-application-button"
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationFilters } from "./application-filters";
+import { ApplicationsKanban } from "./applications-kanban";
 import { ApplicationsTable } from "./applications-table";
 import { BulkActions } from "./bulk-actions";
 import { TableFooter } from "./table-footer";
@@ -34,7 +41,9 @@ export function ApplicationsBoard({
   filters,
   initialPanel,
 }: ApplicationsBoardProps) {
-  const isFiltered = Boolean(filters.q || filters.status);
+  const isBoard = filters.view === "board";
+  // The board has a column per status, so the status filter only applies to the table.
+  const isFiltered = Boolean(filters.q || (!isBoard && filters.status));
   const [panel, setPanel] = useState<Panel | null>(initialPanel);
   const [open, setOpen] = useState(initialPanel !== null);
   const [importOpen, setImportOpen] = useState(false);
@@ -89,6 +98,7 @@ export function ApplicationsBoard({
           </p>
         </div>
         <div className="flex gap-2">
+          <ViewSwitch filters={filters} />
           <Button variant="outline" onClick={() => setImportOpen(true)}>
             <UploadIcon /> <span className="hidden sm:inline">Import</span>
           </Button>
@@ -100,7 +110,7 @@ export function ApplicationsBoard({
 
       {/* useSearchParams inside the filters needs a Suspense boundary. */}
       <Suspense>
-        <ApplicationFilters />
+        <ApplicationFilters showStatus={!isBoard} />
       </Suspense>
 
       {rows.length === 0 ? (
@@ -124,6 +134,8 @@ export function ApplicationsBoard({
             </>
           )}
         </div>
+      ) : isBoard ? (
+        <ApplicationsKanban rows={rows} onOpen={(application) => show({ mode: "edit", application })} />
       ) : (
         <ApplicationsTable
           rows={rows}
@@ -135,7 +147,7 @@ export function ApplicationsBoard({
         />
       )}
 
-      <TableFooter filters={filters} total={total} pageCount={pageCount} />
+      {!isBoard && <TableFooter filters={filters} total={total} pageCount={pageCount} />}
 
       {/* Room for the floating bar, so it never covers the last rows. */}
       {selectedRows.length > 0 && <div className="h-20" />}
@@ -193,5 +205,37 @@ export function ApplicationsBoard({
         </SheetContent>
       </Sheet>
     </>
+  );
+}
+
+const views: { value: View; label: string; icon: typeof TableIcon }[] = [
+  { value: "table", label: "Table", icon: TableIcon },
+  { value: "board", label: "Board", icon: KanbanIcon },
+];
+
+function ViewSwitch({ filters }: { filters: Filters }) {
+  return (
+    <div className="flex rounded-lg border p-0.5" role="group" aria-label="View">
+      {views.map((view) => {
+        const active = filters.view === view.value;
+        // Keep the search, but start the other view fresh otherwise.
+        const params = filtersToParams({ q: filters.q, view: view.value });
+        return (
+          <Link
+            key={view.value}
+            href={`/applications${params.size ? `?${params}` : ""}`}
+            aria-current={active ? "page" : undefined}
+            title={`${view.label} view`}
+            className={cn(
+              "flex items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors",
+              active ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <view.icon className="size-4" />
+            <span className="hidden md:inline">{view.label}</span>
+          </Link>
+        );
+      })}
+    </div>
   );
 }

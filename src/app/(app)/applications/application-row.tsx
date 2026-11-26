@@ -5,6 +5,7 @@ import type { Application } from "@/db/schema";
 import { updateApplicationStatus } from "@/actions/applications";
 import type { ApplicationStatus } from "@/lib/application-status";
 import { formatDate } from "@/lib/format";
+import { followUpState } from "@/lib/follow-up";
 import { StatusSelect } from "@/components/status-select";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -14,14 +15,6 @@ type ApplicationRowProps = {
   onSelect: (checked: boolean, shiftKey: boolean) => void;
   onOpen: () => void;
 };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-// Follow-up dates are stored as UTC midnight.
-function startOfTodayUtc() {
-  const now = new Date();
-  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
-}
 
 export function ApplicationRow({ application, selected, onSelect, onOpen }: ApplicationRowProps) {
   const [status, setOptimisticStatus] = useOptimistic(application.status);
@@ -38,11 +31,7 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
     });
   }
 
-  // Highlight follow-ups in the next 3 days so they're hard to miss.
-  const followUpAt = application.followUpAt?.getTime();
-  const today = startOfTodayUtc();
-  const followUpSoon = followUpAt !== undefined && followUpAt >= today && followUpAt <= today + 3 * DAY_MS;
-  const followUpPast = followUpAt !== undefined && followUpAt < today;
+  const followUp = followUpState(application.followUpAt);
 
   return (
     <tr
@@ -89,9 +78,9 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
       </td>
       <td
         className={`px-3 py-1.5 whitespace-nowrap tabular-nums ${
-          followUpSoon
+          followUp === "soon"
             ? "font-medium text-amber-700 dark:text-amber-400"
-            : followUpPast
+            : followUp === "past"
               ? "text-muted-foreground/60"
               : "text-muted-foreground"
         }`}

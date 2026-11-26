@@ -4,6 +4,9 @@ import { APPLICATION_STATUSES } from "@/lib/application-status";
 export const PAGE_SIZES = [25, 50, 100] as const;
 export const DEFAULT_PAGE_SIZE = 50;
 
+export const VIEWS = ["table", "board"] as const;
+export type View = (typeof VIEWS)[number];
+
 export const SORT_COLUMNS = ["updated", "company", "role", "status", "source", "applied", "followUp"] as const;
 export type SortColumn = (typeof SORT_COLUMNS)[number];
 export type SortDirection = "asc" | "desc";
@@ -34,6 +37,7 @@ export const applicationFiltersSchema = z.object({
     .catch(DEFAULT_PAGE_SIZE),
   sort: z.enum(SORT_COLUMNS).catch(DEFAULT_SORT),
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
+  view: z.enum(VIEWS).catch("table"),
 });
 
 export type ApplicationFilters = z.output<typeof applicationFiltersSchema>;
@@ -52,12 +56,14 @@ export function parseApplicationFilters(
     size: first(params.size) ?? DEFAULT_PAGE_SIZE,
     sort: first(params.sort) ?? DEFAULT_SORT,
     dir: first(params.dir) || undefined,
+    view: first(params.view) ?? "table",
   });
 }
 
 // The URL params for a set of filters, leaving out anything that's already the default.
 export function filtersToParams(filters: Partial<ApplicationFilters>) {
   const params = new URLSearchParams();
+  if (filters.view === "board") params.set("view", "board");
   if (filters.q) params.set("q", filters.q);
   if (filters.status) params.set("status", filters.status);
   if (filters.sort && filters.sort !== DEFAULT_SORT) params.set("sort", filters.sort);

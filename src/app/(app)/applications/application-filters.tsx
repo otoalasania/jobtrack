@@ -18,7 +18,7 @@ const statusItems = [
   ...APPLICATION_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] })),
 ];
 
-export function ApplicationFilters() {
+export function ApplicationFilters({ showStatus = true }: { showStatus?: boolean }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -73,22 +73,24 @@ export function ApplicationFilters() {
           maxLength={100}
         />
       </div>
-      <Select
-        items={statusItems}
-        value={searchParams.get("status") ?? "all"}
-        onValueChange={(value) => updateParams({ status: value === "all" ? null : value })}
-      >
-        <SelectTrigger className="w-full sm:w-44" aria-label="Filter by status">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {statusItems.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      {showStatus && (
+        <Select
+          items={statusItems}
+          value={searchParams.get("status") ?? "all"}
+          onValueChange={(value) => updateParams({ status: value === "all" ? null : value })}
+        >
+          <SelectTrigger className="w-full sm:w-44" aria-label="Filter by status">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {statusItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      )}
     </div>
   );
 }
