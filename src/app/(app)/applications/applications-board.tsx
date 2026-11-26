@@ -3,15 +3,16 @@
 import { Suspense, useState } from "react";
 import { PlusIcon, UploadIcon } from "lucide-react";
 import type { Application } from "@/db/schema";
+import type { ApplicationFilters as Filters } from "@/lib/validations/application-filters";
 import { createApplication, updateApplication } from "@/actions/applications";
 import { toFormValues } from "@/lib/application-form-values";
 import { ApplicationForm } from "@/components/application-form";
-import { Pagination } from "@/components/pagination";
 import { DeleteApplicationButton } from "@/components/delete-application-button";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationFilters } from "./application-filters";
-import { ApplicationRow } from "./application-row";
+import { ApplicationsTable } from "./applications-table";
+import { TableFooter } from "./table-footer";
 import { ImportSheet } from "./import-sheet";
 
 type Panel = { mode: "new" } | { mode: "edit"; application: Application };
@@ -19,10 +20,8 @@ type Panel = { mode: "new" } | { mode: "edit"; application: Application };
 type ApplicationsBoardProps = {
   rows: Application[];
   total: number;
-  page: number;
   pageCount: number;
-  // Current q / status, so they survive when changing pages.
-  filterParams: Record<string, string | undefined>;
+  filters: Filters;
   // Set when the page was opened with ?new=1 or ?edit=<id>, e.g. from the dashboard.
   initialPanel: Panel | null;
 };
@@ -30,12 +29,11 @@ type ApplicationsBoardProps = {
 export function ApplicationsBoard({
   rows,
   total,
-  page,
   pageCount,
-  filterParams,
+  filters,
   initialPanel,
 }: ApplicationsBoardProps) {
-  const isFiltered = Boolean(filterParams.q || filterParams.status);
+  const isFiltered = Boolean(filters.q || filters.status);
   const [panel, setPanel] = useState<Panel | null>(initialPanel);
   const [open, setOpen] = useState(initialPanel !== null);
   const [importOpen, setImportOpen] = useState(false);
@@ -103,23 +101,14 @@ export function ApplicationsBoard({
           )}
         </div>
       ) : (
-        <>
-          <p className="mb-2 text-xs text-muted-foreground">
-            Click an application to edit it, or change its status right here.
-          </p>
-          <ul className="divide-y overflow-hidden rounded-xl border">
-            {rows.map((row) => (
-              <ApplicationRow
-                key={row.id}
-                application={row}
-                onOpen={() => show({ mode: "edit", application: row })}
-              />
-            ))}
-          </ul>
-        </>
+        <ApplicationsTable
+          rows={rows}
+          filters={filters}
+          onOpen={(application) => show({ mode: "edit", application })}
+        />
       )}
 
-      <Pagination page={page} pageCount={pageCount} params={filterParams} />
+      <TableFooter filters={filters} total={total} pageCount={pageCount} />
 
       <ImportSheet open={importOpen} onOpenChange={setImportOpen} />
 

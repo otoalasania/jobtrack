@@ -16,7 +16,7 @@ export function AppHeader({ userName }: { userName: string }) {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-6">
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
           <BriefcaseIcon className="size-5" />
           <span className="hidden sm:inline">JobTrack</span>

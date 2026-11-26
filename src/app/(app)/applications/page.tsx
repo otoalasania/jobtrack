@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getOwnedApplication, listApplications } from "@/lib/data/applications";
-import { parseApplicationFilters } from "@/lib/validations/application-filters";
+import { filtersToParams, parseApplicationFilters } from "@/lib/validations/application-filters";
 import { ApplicationsBoard } from "./applications-board";
 
 export const metadata = { title: "Applications" };
@@ -17,11 +17,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
 
   // Asking for page 9 of 3 (e.g. after deleting rows) sends you to the last real page.
   if (filters.page > pageCount) {
-    const query = new URLSearchParams();
-    if (filters.q) query.set("q", filters.q);
-    if (filters.status) query.set("status", filters.status);
-    if (pageCount > 1) query.set("page", String(pageCount));
-    redirect(`/applications?${query}`);
+    redirect(`/applications?${filtersToParams({ ...filters, page: pageCount })}`);
   }
 
   // ?edit=<id> opens that application, even if it isn't on this page.
@@ -36,13 +32,12 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
       : null;
 
   return (
-    <main className="mx-auto w-full max-w-3xl p-6">
+    <main className="mx-auto w-full max-w-6xl p-6">
       <ApplicationsBoard
         rows={rows}
         total={total}
-        page={filters.page}
         pageCount={pageCount}
-        filterParams={{ q: filters.q, status: filters.status }}
+        filters={filters}
         initialPanel={initialPanel}
       />
     </main>

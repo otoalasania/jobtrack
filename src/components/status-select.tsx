@@ -38,7 +38,7 @@ export function StatusSelect({ value, onChange, variant = "field", id, disabled,
         className={cn(
           variant === "field" && "w-full",
           variant === "pill" &&
-            `h-7! gap-1 rounded-full border-transparent py-0 pr-1.5 pl-2.5 text-xs font-medium ${STATUS_COLORS[value].badge}`,
+            `h-6! gap-1 rounded-full border-transparent py-0 pr-1.5 pl-2.5 text-xs font-medium ${STATUS_COLORS[value].badge}`,
         )}
       >
         <SelectValue>

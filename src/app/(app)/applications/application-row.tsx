@@ -1,7 +1,6 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { BellIcon } from "lucide-react";
 import type { Application } from "@/db/schema";
 import { updateApplicationStatus } from "@/actions/applications";
 import type { ApplicationStatus } from "@/lib/application-status";
@@ -12,6 +11,14 @@ type ApplicationRowProps = {
   application: Application;
   onOpen: () => void;
 };
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Follow-up dates are stored as UTC midnight.
+function startOfTodayUtc() {
+  const now = new Date();
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+}
 
 export function ApplicationRow({ application, onOpen }: ApplicationRowProps) {
   const [status, setOptimisticStatus] = useOptimistic(application.status);
@@ -28,45 +35,48 @@ export function ApplicationRow({ application, onOpen }: ApplicationRowProps) {
     });
   }
 
-  const followUp =
-    application.followUpAt && application.followUpAt >= startOfTodayUtc()
-      ? formatDate(application.followUpAt)
-      : null;
+  // Highlight follow-ups in the next 3 days so they're hard to miss.
+  const followUpAt = application.followUpAt?.getTime();
+  const today = startOfTodayUtc();
+  const followUpSoon = followUpAt !== undefined && followUpAt >= today && followUpAt <= today + 3 * DAY_MS;
+  const followUpPast = followUpAt !== undefined && followUpAt < today;
 
   return (
-    <li className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="min-w-0 flex-1 rounded-md py-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <p className="truncate font-medium">{application.company}</p>
-        <p className="truncate text-sm text-muted-foreground">
-          {application.role}
-          {application.location && ` · ${application.location}`}
-        </p>
-        {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
-      </button>
-      {application.source && (
-        <span className="hidden max-w-32 truncate rounded-full border px-2 py-0.5 text-xs text-muted-foreground md:inline">
-          {application.source}
-        </span>
-      )}
-      {followUp && (
-        <span
-          className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex"
-          title="Follow-up date"
+    <tr onClick={onOpen} className="cursor-pointer border-b transition-colors last:border-b-0 hover:bg-muted/50">
+      <td className="max-w-56 px-3 py-1.5">
+        {/* A real button so the row can be opened with the keyboard too. */}
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
+          className="block max-w-full truncate rounded text-left font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          <BellIcon className="size-3.5" /> {followUp}
-        </span>
-      )}
-      <StatusSelect variant="pill" value={status} onChange={changeStatus} />
-    </li>
+          {application.company}
+        </button>
+        {error && <p className="text-xs text-destructive">{error}</p>}
+      </td>
+      <td className="max-w-64 truncate px-3 py-1.5">{application.role}</td>
+      <td className="px-3 py-1" onClick={(event) => event.stopPropagation()}>
+        <StatusSelect variant="pill" value={status} onChange={changeStatus} />
+      </td>
+      <td className="max-w-36 truncate px-3 py-1.5 text-muted-foreground">{application.source ?? ""}</td>
+      <td className="max-w-40 truncate px-3 py-1.5 text-muted-foreground">{application.location ?? ""}</td>
+      <td className="px-3 py-1.5 whitespace-nowrap text-muted-foreground tabular-nums">
+        {formatDate(application.appliedAt) ?? ""}
+      </td>
+      <td
+        className={`px-3 py-1.5 whitespace-nowrap tabular-nums ${
+          followUpSoon
+            ? "font-medium text-amber-700 dark:text-amber-400"
+            : followUpPast
+              ? "text-muted-foreground/60"
+              : "text-muted-foreground"
+        }`}
+      >
+        {formatDate(application.followUpAt) ?? ""}
+      </td>
+    </tr>
   );
-}
-
-// Follow-up dates are stored as UTC midnight.
-function startOfTodayUtc() {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
