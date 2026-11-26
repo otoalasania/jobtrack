@@ -1,4 +1,4 @@
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { applications, statusHistory } from "@/db/schema";
@@ -59,7 +59,8 @@ export async function listApplications(userId: string, filters: ApplicationFilte
       .select()
       .from(applications)
       .where(where)
-      .orderBy(desc(applications.updatedAt), desc(applications.id))
+      // Imported rows share one updatedAt, so the applied date breaks the tie.
+      .orderBy(desc(applications.updatedAt), sql`${applications.appliedAt} desc nulls last`, desc(applications.id))
       .limit(PAGE_SIZE)
       .offset((filters.page - 1) * PAGE_SIZE),
     db.select({ total: count() }).from(applications).where(where),
@@ -96,6 +97,36 @@ export async function insertApplication(userId: string, data: ApplicationInput) 
   ]);
 
   return id;
+}
+
+const duplicateKey = (company: string, role: string) =>
+  `${company.trim().toLowerCase()}|${role.trim().toLowerCase()}`;
+
+// Used by the import. Same company + role as an existing application counts as a duplicate,
+// so importing the same sheet twice doesn't create everything twice.
+export async function insertApplicationsSkippingDuplicates(userId: string, rows: ApplicationInput[]) {
+  const existing = await db
+    .select({ company: applications.company, role: applications.role })
+    .from(applications)
+    .where(eq(applications.userId, userId));
+
+  const seen = new Set(existing.map((row) => duplicateKey(row.company, row.role)));
+  const fresh = rows.filter((row) => {
+    const key = duplicateKey(row.company, row.role);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  if (fresh.length > 0) {
+    const withIds = fresh.map((row) => ({ ...toDbValues(row), id: crypto.randomUUID(), userId }));
+    await db.batch([
+      db.insert(applications).values(withIds),
+      db.insert(statusHistory).values(withIds.map((row) => ({ applicationId: row.id, status: row.status }))),
+    ]);
+  }
+
+  return { imported: fresh.length, skipped: rows.length - fresh.length };
 }
 
 // Returns false when the application doesn't exist or isn't this user's.

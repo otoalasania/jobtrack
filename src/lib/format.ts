@@ -11,6 +11,7 @@ export function formatDateTime(date: Date) {
 }
 
 export function formatSalary(min: number | null, max: number | null) {
+  if (min !== null && min === max) return numberFormat.format(min);
   if (min !== null && max !== null) return `${numberFormat.format(min)} – ${numberFormat.format(max)}`;
   if (min !== null) return `From ${numberFormat.format(min)}`;
   if (max !== null) return `Up to ${numberFormat.format(max)}`;
