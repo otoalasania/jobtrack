@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { Trash2Icon } from "lucide-react";
 import { deleteApplication } from "@/actions/applications";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,7 +16,13 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 
-export function DeleteApplicationButton({ id, company }: { id: string; company: string }) {
+type DeleteApplicationButtonProps = {
+  id: string;
+  company: string;
+  onDeleted?: () => void;
+};
+
+export function DeleteApplicationButton({ id, company, onDeleted }: DeleteApplicationButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
@@ -23,18 +30,21 @@ export function DeleteApplicationButton({ id, company }: { id: string; company: 
     setError(null);
     startTransition(async () => {
       const result = await deleteApplication(id);
-      if (result?.error) setError(result.error);
+      if (result.error) setError(result.error);
+      if (result.ok) onDeleted?.();
     });
   }
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button variant="destructive" />}>Delete</AlertDialogTrigger>
+      <AlertDialogTrigger render={<Button type="button" variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" />}>
+        <Trash2Icon /> Delete
+      </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Delete this application?</AlertDialogTitle>
           <AlertDialogDescription>
-            Your application to {company} and its status history will be permanently deleted.
+            Your application to {company} will be deleted. You can&apos;t undo this.
           </AlertDialogDescription>
         </AlertDialogHeader>
         {error && (

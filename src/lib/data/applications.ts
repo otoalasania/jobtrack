@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -11,8 +10,7 @@ export function isValidId(id: unknown): id is string {
   return z.uuid().safeParse(id).success;
 }
 
-// cache() dedupes calls within one request, e.g. generateMetadata + the page itself.
-export const getOwnedApplication = cache(async (id: string, userId: string) => {
+export async function getOwnedApplication(id: string, userId: string) {
   if (!isValidId(id)) return null;
 
   const [row] = await db
@@ -22,7 +20,7 @@ export const getOwnedApplication = cache(async (id: string, userId: string) => {
     .limit(1);
 
   return row ?? null;
-});
+}
 
 export async function getStatusHistory(applicationId: string, userId: string) {
   return db

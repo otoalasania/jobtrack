@@ -48,7 +48,7 @@ export async function PUT(request: NextRequest, ctx: Context) {
     const found = await updateOwnedApplication(id, session.user.id, parsed.data);
     if (!found) return jsonError(404, "Not found");
 
-    revalidateApplicationPages(id);
+    revalidateApplicationPages();
     const application = await getOwnedApplication(id, session.user.id);
     return Response.json({ data: application });
   } catch (error) {
@@ -69,7 +69,7 @@ export async function DELETE(request: NextRequest, ctx: Context) {
     const deleted = await deleteOwnedApplication(id, session.user.id);
     if (!deleted) return jsonError(404, "Not found");
 
-    revalidateApplicationPages(id);
+    revalidateApplicationPages();
     return new Response(null, { status: 204 });
   } catch (error) {
     console.error("DELETE /api/applications/:id failed", error);

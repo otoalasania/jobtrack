@@ -26,8 +26,7 @@ export async function readJson(request: Request): Promise<{ ok: true; body: unkn
 }
 
 // Keep the pages in sync with changes made through the API.
-export function revalidateApplicationPages(id?: string) {
+export function revalidateApplicationPages() {
   revalidatePath("/applications");
   revalidatePath("/dashboard");
-  if (id) revalidatePath(`/applications/${id}`);
 }
