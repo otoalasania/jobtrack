@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { PlusIcon, UploadIcon } from "lucide-react";
 import type { Application } from "@/db/schema";
 import { createApplication, updateApplication } from "@/actions/applications";
 import { toFormValues } from "@/lib/application-form-values";
 import { ApplicationForm } from "@/components/application-form";
+import { Pagination } from "@/components/pagination";
 import { DeleteApplicationButton } from "@/components/delete-application-button";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { ApplicationFilters } from "./application-filters";
 import { ApplicationRow } from "./application-row";
 import { ImportSheet } from "./import-sheet";
 
@@ -17,9 +19,10 @@ type Panel = { mode: "new" } | { mode: "edit"; application: Application };
 type ApplicationsBoardProps = {
   rows: Application[];
   total: number;
-  isFiltered: boolean;
-  filters: React.ReactNode;
-  pagination: React.ReactNode;
+  page: number;
+  pageCount: number;
+  // Current q / status, so they survive when changing pages.
+  filterParams: Record<string, string | undefined>;
   // Set when the page was opened with ?new=1 or ?edit=<id>, e.g. from the dashboard.
   initialPanel: Panel | null;
 };
@@ -27,11 +30,12 @@ type ApplicationsBoardProps = {
 export function ApplicationsBoard({
   rows,
   total,
-  isFiltered,
-  filters,
-  pagination,
+  page,
+  pageCount,
+  filterParams,
   initialPanel,
 }: ApplicationsBoardProps) {
+  const isFiltered = Boolean(filterParams.q || filterParams.status);
   const [panel, setPanel] = useState<Panel | null>(initialPanel);
   const [open, setOpen] = useState(initialPanel !== null);
   const [importOpen, setImportOpen] = useState(false);
@@ -72,7 +76,10 @@ export function ApplicationsBoard({
         </div>
       </div>
 
-      {filters}
+      {/* useSearchParams inside the filters needs a Suspense boundary. */}
+      <Suspense>
+        <ApplicationFilters />
+      </Suspense>
 
       {rows.length === 0 ? (
         <div className="rounded-xl border border-dashed p-10 text-center">
@@ -112,7 +119,7 @@ export function ApplicationsBoard({
         </>
       )}
 
-      {pagination}
+      <Pagination page={page} pageCount={pageCount} params={filterParams} />
 
       <ImportSheet open={importOpen} onOpenChange={setImportOpen} />
 

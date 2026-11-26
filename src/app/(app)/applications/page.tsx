@@ -1,11 +1,8 @@
-import { Suspense } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getOwnedApplication, listApplications } from "@/lib/data/applications";
 import { parseApplicationFilters } from "@/lib/validations/application-filters";
-import { Pagination } from "@/components/pagination";
-import { ApplicationFilters } from "./application-filters";
 import { ApplicationsBoard } from "./applications-board";
 
 export const metadata = { title: "Applications" };
@@ -43,20 +40,10 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
       <ApplicationsBoard
         rows={rows}
         total={total}
-        isFiltered={Boolean(filters.q || filters.status)}
+        page={filters.page}
+        pageCount={pageCount}
+        filterParams={{ q: filters.q, status: filters.status }}
         initialPanel={initialPanel}
-        filters={
-          <Suspense>
-            <ApplicationFilters />
-          </Suspense>
-        }
-        pagination={
-          <Pagination
-            page={filters.page}
-            pageCount={pageCount}
-            params={{ q: filters.q, status: filters.status }}
-          />
-        }
       />
     </main>
   );
