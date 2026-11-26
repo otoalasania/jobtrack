@@ -8,6 +8,7 @@ import { APPLICATION_STATUSES, STATUS_COLORS, STATUS_LABELS } from "@/lib/applic
 import { formatDate, formatDateTime } from "@/lib/format";
 import { StatusDot } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { FunnelChart, WeeklyChart } from "./charts";
 
 export const metadata = { title: "Dashboard" };
 
@@ -58,6 +59,11 @@ export default async function DashboardPage() {
                 <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
               </div>
             ))}
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-[3fr_2fr]">
+            <WeeklyChart weeks={data.weeks} />
+            <FunnelChart funnel={data.funnel} />
           </div>
 
           <section className="rounded-xl border p-5">
