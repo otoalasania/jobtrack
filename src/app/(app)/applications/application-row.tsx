@@ -6,9 +6,12 @@ import { updateApplicationStatus } from "@/actions/applications";
 import type { ApplicationStatus } from "@/lib/application-status";
 import { formatDate } from "@/lib/format";
 import { StatusSelect } from "@/components/status-select";
+import { Checkbox } from "@/components/ui/checkbox";
 
 type ApplicationRowProps = {
   application: Application;
+  selected: boolean;
+  onSelect: (checked: boolean, shiftKey: boolean) => void;
   onOpen: () => void;
 };
 
@@ -20,7 +23,7 @@ function startOfTodayUtc() {
   return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
 }
 
-export function ApplicationRow({ application, onOpen }: ApplicationRowProps) {
+export function ApplicationRow({ application, selected, onSelect, onOpen }: ApplicationRowProps) {
   const [status, setOptimisticStatus] = useOptimistic(application.status);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -42,7 +45,25 @@ export function ApplicationRow({ application, onOpen }: ApplicationRowProps) {
   const followUpPast = followUpAt !== undefined && followUpAt < today;
 
   return (
-    <tr onClick={onOpen} className="cursor-pointer border-b transition-colors last:border-b-0 hover:bg-muted/50">
+    <tr
+      onClick={onOpen}
+      data-selected={selected || undefined}
+      className="cursor-pointer border-b transition-colors last:border-b-0 hover:bg-muted/50 data-selected:bg-sky-50 dark:data-selected:bg-sky-950/40"
+    >
+      <td
+        className="w-10 py-1.5 pl-3"
+        onClick={(event) => event.stopPropagation()}
+        // Shift-click would also select page text; we only want the range of rows.
+        onMouseDown={(event) => event.shiftKey && event.preventDefault()}
+      >
+        <Checkbox
+          checked={selected}
+          aria-label={`Select ${application.company}`}
+          onCheckedChange={(checked, details) =>
+            onSelect(checked, (details.event as MouseEvent | undefined)?.shiftKey ?? false)
+          }
+        />
+      </td>
       <td className="max-w-56 px-3 py-1.5">
         {/* A real button so the row can be opened with the keyboard too. */}
         <button

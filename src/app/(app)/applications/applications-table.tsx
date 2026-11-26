@@ -7,6 +7,7 @@ import {
   type ApplicationFilters,
   type SortColumn,
 } from "@/lib/validations/application-filters";
+import { Checkbox } from "@/components/ui/checkbox";
 import { ApplicationRow } from "./application-row";
 
 // Location has no sort: ordering by city is rarely useful.
@@ -24,9 +25,20 @@ type ApplicationsTableProps = {
   rows: Application[];
   filters: ApplicationFilters;
   onOpen: (application: Application) => void;
+  selected: Set<string>;
+  onSelect: (index: number, checked: boolean, shiftKey: boolean) => void;
+  onSelectAll: (checked: boolean) => void;
 };
 
-export function ApplicationsTable({ rows, filters, onOpen }: ApplicationsTableProps) {
+export function ApplicationsTable({
+  rows,
+  filters,
+  onOpen,
+  selected,
+  onSelect,
+  onSelectAll,
+}: ApplicationsTableProps) {
+  const selectedCount = rows.filter((row) => selected.has(row.id)).length;
   const direction = filters.dir ?? DEFAULT_DIRECTION[filters.sort];
 
   function sortHref(sort: SortColumn) {
@@ -42,6 +54,14 @@ export function ApplicationsTable({ rows, filters, onOpen }: ApplicationsTablePr
       <table className="w-full min-w-[56rem] text-sm">
         <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
           <tr>
+            <th className="w-10 py-2 pl-3">
+              <Checkbox
+                checked={selectedCount > 0 && selectedCount === rows.length}
+                indeterminate={selectedCount > 0 && selectedCount < rows.length}
+                onCheckedChange={(checked) => onSelectAll(checked)}
+                aria-label="Select all on this page"
+              />
+            </th>
             {columns.map((column) => {
               if (!column.sort) {
                 return (
@@ -72,8 +92,14 @@ export function ApplicationsTable({ rows, filters, onOpen }: ApplicationsTablePr
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <ApplicationRow key={row.id} application={row} onOpen={() => onOpen(row)} />
+          {rows.map((row, index) => (
+            <ApplicationRow
+              key={row.id}
+              application={row}
+              selected={selected.has(row.id)}
+              onSelect={(checked, shiftKey) => onSelect(index, checked, shiftKey)}
+              onOpen={() => onOpen(row)}
+            />
           ))}
         </tbody>
       </table>

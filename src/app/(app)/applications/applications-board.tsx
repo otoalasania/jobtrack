@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { PlusIcon, UploadIcon } from "lucide-react";
 import type { Application } from "@/db/schema";
 import type { ApplicationFilters as Filters } from "@/lib/validations/application-filters";
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationFilters } from "./application-filters";
 import { ApplicationsTable } from "./applications-table";
+import { BulkActions } from "./bulk-actions";
 import { TableFooter } from "./table-footer";
 import { ImportSheet } from "./import-sheet";
 
@@ -37,6 +38,29 @@ export function ApplicationsBoard({
   const [panel, setPanel] = useState<Panel | null>(initialPanel);
   const [open, setOpen] = useState(initialPanel !== null);
   const [importOpen, setImportOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const lastClicked = useRef<number | null>(null);
+
+  // Rows that left the page (deleted, filtered out, other page) drop out of the selection.
+  const selectedRows = rows.filter((row) => selectedIds.has(row.id));
+
+  function selectRow(index: number, checked: boolean, shiftKey: boolean) {
+    const next = new Set(selectedIds);
+    // Shift-click selects everything between the last click and this one, like in a file manager.
+    const from = shiftKey && lastClicked.current !== null ? Math.min(lastClicked.current, index) : index;
+    const to = shiftKey && lastClicked.current !== null ? Math.max(lastClicked.current, index) : index;
+    for (let i = from; i <= to; i++) {
+      if (checked) next.add(rows[i].id);
+      else next.delete(rows[i].id);
+    }
+    lastClicked.current = index;
+    setSelectedIds(next);
+  }
+
+  function selectAll(checked: boolean) {
+    setSelectedIds(checked ? new Set(rows.map((row) => row.id)) : new Set());
+    lastClicked.current = null;
+  }
 
   function show(next: Panel) {
     setPanel(next);
@@ -105,10 +129,17 @@ export function ApplicationsBoard({
           rows={rows}
           filters={filters}
           onOpen={(application) => show({ mode: "edit", application })}
+          selected={selectedIds}
+          onSelect={selectRow}
+          onSelectAll={selectAll}
         />
       )}
 
       <TableFooter filters={filters} total={total} pageCount={pageCount} />
+
+      {/* Room for the floating bar, so it never covers the last rows. */}
+      {selectedRows.length > 0 && <div className="h-20" />}
+      <BulkActions selected={selectedRows} onClear={() => selectAll(false)} />
 
       <ImportSheet open={importOpen} onOpenChange={setImportOpen} />
 
