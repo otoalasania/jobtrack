@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
+import { resetPasswordEmail, sendEmail } from "@/lib/email";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
@@ -11,6 +12,11 @@ export const auth = betterAuth({
   trustedOrigins: process.env.NODE_ENV === "development" ? ["http://localhost:*"] : [],
   emailAndPassword: {
     enabled: true,
+    // Log out every other device once the password changes.
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({ to: user.email, ...resetPasswordEmail(user.name, url) });
+    },
   },
   plugins: [nextCookies()],
 });

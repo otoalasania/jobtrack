@@ -18,7 +18,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-export function LoginForm() {
+export function LoginForm({ passwordReset = false }: { passwordReset?: boolean }) {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -49,6 +49,11 @@ export function LoginForm() {
       </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="grid gap-4">
+          {passwordReset && (
+            <p role="status" className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+              Password changed. Log in with your new password.
+            </p>
+          )}
           <FormField
             id="email"
             label="Email"
@@ -57,14 +62,22 @@ export function LoginForm() {
             error={errors.email?.message}
             {...register("email")}
           />
-          <FormField
-            id="password"
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            error={errors.password?.message}
-            {...register("password")}
-          />
+          <div className="grid gap-2">
+            <FormField
+              id="password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+              error={errors.password?.message}
+              {...register("password")}
+            />
+            <Link
+              href="/forgot-password"
+              className="justify-self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
           {serverError && (
             <p role="alert" className="text-sm text-destructive">
               {serverError}
