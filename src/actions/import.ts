@@ -6,9 +6,9 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { insertApplicationsSkippingDuplicates } from "@/lib/data/applications";
 import { applicationSchema } from "@/lib/validations/application";
-import { MAX_IMPORT_CHUNK, type ImportTarget } from "@/lib/import/columns";
+import { CLEAN_BATCH_SIZE, MAX_IMPORT_CHUNK } from "@/lib/import/columns";
 import { isAutofillConfigured } from "@/lib/ai/extract-application";
-import { suggestColumnMapping } from "@/lib/ai/map-columns";
+import { cleanRows, type CleanedRow } from "@/lib/ai/clean-rows";
 
 const chunkSchema = z.array(applicationSchema).min(1).max(MAX_IMPORT_CHUNK);
 
@@ -33,26 +33,29 @@ export async function importApplications(rows: unknown): Promise<ImportResult> {
   }
 }
 
-// Only headers and a few example rows are sent, never the whole sheet.
-const mappingInputSchema = z.object({
+// One batch of rows for the AI to clean. The client sends the sheet batch by batch.
+const cleanInputSchema = z.object({
   headers: z.array(z.string().max(200)).min(1).max(60),
-  samples: z.array(z.array(z.string().max(300)).max(60)).max(3),
+  rows: z
+    .array(z.object({ row: z.number().int().min(1), cells: z.array(z.string().max(1000)).max(60) }))
+    .min(1)
+    .max(CLEAN_BATCH_SIZE),
 });
 
-export type MappingResult = { targets?: ImportTarget[]; error?: string };
+export type CleanResult = { rows?: CleanedRow[]; error?: string };
 
-export async function suggestImportMapping(input: unknown): Promise<MappingResult> {
+export async function cleanImportRows(input: unknown): Promise<CleanResult> {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "You must be signed in." };
   if (!isAutofillConfigured()) return { error: "AI isn't set up on this server." };
 
-  const parsed = mappingInputSchema.safeParse(input);
-  if (!parsed.success) return { error: "That sheet is too big for AI matching." };
+  const parsed = cleanInputSchema.safeParse(input);
+  if (!parsed.success) return { error: "That sheet is too big for AI cleaning." };
 
   try {
-    return { targets: await suggestColumnMapping(parsed.data.headers, parsed.data.samples) };
+    return { rows: await cleanRows(parsed.data.headers, parsed.data.rows) };
   } catch (error) {
-    console.error("suggestImportMapping failed", error);
-    return { error: "AI couldn't match the columns." };
+    console.error("cleanImportRows failed", error);
+    return { error: "AI couldn't read these rows." };
   }
 }

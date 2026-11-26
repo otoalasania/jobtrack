@@ -3,6 +3,8 @@ import type { ApplicationStatus } from "@/lib/application-status";
 // The client sends rows in small chunks, so one request stays well under the body size limit.
 export const MAX_IMPORT_CHUNK = 100;
 export const MAX_IMPORT_ROWS = 1000;
+// Rows go to the AI in small batches so each answer stays fast and reliable.
+export const CLEAN_BATCH_SIZE = 30;
 
 export const IMPORT_TARGETS = {
   company: "Company",

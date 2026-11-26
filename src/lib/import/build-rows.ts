@@ -1,6 +1,7 @@
 import { applicationSchema, type ApplicationFormInput } from "@/lib/validations/application";
 import { guessStatus, type ImportTarget } from "./columns";
 import { parseDate, parseSalary, parseUrl, type DayOrder } from "./values";
+import type { CleanedRow } from "@/lib/ai/clean-rows";
 
 export type ImportRow = {
   // Row number as you see it in the sheet (header is row 1).
@@ -85,9 +86,38 @@ export function buildRows(
 
     values.notes = clip(notes.join("\n"), 5000);
 
-    const parsed = applicationSchema.safeParse(values);
-    const errors = parsed.success ? [] : [...new Set(parsed.error.issues.map((issue) => issue.message))];
-
-    return { line: index + 2, values, errors };
+    return validateRow(values, index + 2);
   });
+}
+
+export function validateRow(values: ApplicationFormInput, line: number): ImportRow {
+  const parsed = applicationSchema.safeParse(values);
+  const errors = parsed.success ? [] : [...new Set(parsed.error.issues.map((issue) => issue.message))];
+  return { line, values, errors };
+}
+
+// A row the AI cleaned, checked the same way as a row we mapped ourselves.
+export function rowFromCleaned(cleaned: CleanedRow, line: number): ImportRow {
+  // A swapped range is still a range.
+  const [salaryMin, salaryMax] =
+    cleaned.salaryMin !== null && cleaned.salaryMax !== null && cleaned.salaryMin > cleaned.salaryMax
+      ? [cleaned.salaryMax, cleaned.salaryMin]
+      : [cleaned.salaryMin, cleaned.salaryMax];
+
+  return validateRow(
+    {
+      company: clip(cleaned.company?.trim() ?? "", 200),
+      role: clip(cleaned.role?.trim() ?? "", 200),
+      status: cleaned.status,
+      url: (cleaned.url && parseUrl(cleaned.url)) ?? "",
+      location: clip(cleaned.location?.trim() ?? "", 200),
+      source: clip(cleaned.source?.trim() ?? "", 100),
+      salaryMin: salaryMin ?? "",
+      salaryMax: salaryMax ?? "",
+      appliedAt: cleaned.appliedAt ?? "",
+      followUpAt: cleaned.followUpAt ?? "",
+      notes: clip(cleaned.notes?.trim() ?? "", 5000),
+    },
+    line,
+  );
 }
