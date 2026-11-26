@@ -20,3 +20,10 @@ export function formatSalary(min: number | null, max: number | null) {
 export function toDateInputValue(date: Date | null) {
   return date ? date.toISOString().slice(0, 10) : "";
 }
+
+// Today in the user's own timezone, not UTC, so late evenings don't jump a day ahead.
+export function todayInputValue() {
+  const now = new Date();
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
