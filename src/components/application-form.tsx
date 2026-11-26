@@ -20,6 +20,17 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+// Shown as you type in Source; anything else can still be typed in.
+const SOURCE_SUGGESTIONS = [
+  "LinkedIn",
+  "Indeed",
+  "Glassdoor",
+  "Company website",
+  "Referral",
+  "Recruiter",
+  "Job fair",
+];
+
 // Fields hidden under "More details" until you need them.
 const extraFields = ["location", "salaryMin", "salaryMax", "appliedAt", "followUpAt", "notes"] as const;
 
@@ -140,6 +151,20 @@ export function ApplicationForm({
           error={errors.url?.message}
           {...register("url")}
         />
+
+        <FormField
+          id="source"
+          label="Source"
+          placeholder="Where did you find it?"
+          list="source-suggestions"
+          error={errors.source?.message}
+          {...register("source")}
+        />
+        <datalist id="source-suggestions">
+          {SOURCE_SUGGESTIONS.map((source) => (
+            <option key={source} value={source} />
+          ))}
+        </datalist>
 
         <div className="grid gap-5">
           <button

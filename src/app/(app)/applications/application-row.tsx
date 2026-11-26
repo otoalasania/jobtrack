@@ -47,6 +47,11 @@ export function ApplicationRow({ application, onOpen }: ApplicationRowProps) {
         </p>
         {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
       </button>
+      {application.source && (
+        <span className="hidden max-w-32 truncate rounded-full border px-2 py-0.5 text-xs text-muted-foreground md:inline">
+          {application.source}
+        </span>
+      )}
       {followUp && (
         <span
           className="hidden items-center gap-1 text-xs text-muted-foreground sm:flex"
