@@ -15,6 +15,13 @@
       "when": 1795038545773,
       "tag": "0001_strange_colossus",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795705300027,
+      "tag": "0002_graceful_thena",
+      "breakpoints": true
     }
   ]
 }

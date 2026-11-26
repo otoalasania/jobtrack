@@ -33,7 +33,10 @@ export const applications = pgTable(
       .notNull()
       .$onUpdate(() => new Date()),
   },
-  (t) => [index("applications_user_id_idx").on(t.userId)]
+  (t) => [
+    // Covers lookups by user and the list page, which sorts by most recently updated.
+    index("applications_user_updated_idx").on(t.userId, t.updatedAt),
+  ]
 );
 
 export const statusHistory = pgTable("status_history", {
@@ -43,7 +46,7 @@ export const statusHistory = pgTable("status_history", {
     .references(() => applications.id, { onDelete: "cascade" }),
   status: applicationStatusEnum("status").notNull(),
   changedAt: timestamp("changed_at").defaultNow().notNull(),
-});
+}, (t) => [index("status_history_application_id_idx").on(t.applicationId)]);
 
 
 export type Application = typeof applications.$inferSelect; 
