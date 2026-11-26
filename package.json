@@ -12,9 +12,11 @@
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.126",
     "@base-ui/react": "^1.9.0",
     "@hookform/resolvers": "^7.0.7",
     "@neondatabase/serverless": "^1.2.0",
+    "ai": "^7.0.181",
     "better-auth": "^1.7.18",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
