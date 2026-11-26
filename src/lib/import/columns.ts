@@ -36,8 +36,12 @@ const headerHints: [Exclude<ImportTarget, "extra" | "skip">, RegExp][] = [
 // Each field can only come from one column; anything else goes to notes.
 export function guessTargets(headers: string[]): ImportTarget[] {
   const used = new Set<ImportTarget>();
+  // Links pulled out of pasted cells are the best bet for the job link.
+  const linkColumn = headers.findIndex((header) => header.endsWith("(link)"));
+  if (linkColumn !== -1) used.add("url");
 
-  return headers.map((header) => {
+  return headers.map((header, index) => {
+    if (index === linkColumn) return "url";
     const name = header.toLowerCase().trim();
     if (!name) return "skip";
 
