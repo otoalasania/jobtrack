@@ -22,9 +22,19 @@ export function detectDayOrder(values: string[]): DayOrder {
   return "day-first";
 }
 
+// A date without a year is almost always recent: this year, or last year if
+// this year would put it more than a month in the future.
+function withLikelyYear(m: number, d: number): string | null {
+  const now = new Date();
+  let y = now.getFullYear();
+  if (Date.UTC(y, m - 1, d) > now.getTime() + 31 * 24 * 60 * 60 * 1000) y -= 1;
+  return isRealDate(y, m, d) ? toInputDate(y, m, d) : null;
+}
+
 // Returns YYYY-MM-DD, or null when the text isn't a date we understand.
 export function parseDate(value: string, order: DayOrder): string | null {
-  const text = value.trim();
+  // "5.11." is how many Europeans write a date without a year.
+  const text = value.trim().replace(/(\d)\.$/, "$1");
   if (!text) return null;
 
   const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
@@ -43,12 +53,24 @@ export function parseDate(value: string, order: DayOrder): string | null {
     return isRealDate(y, m, d) ? toInputDate(y, m, d) : null;
   }
 
-  // Written-out dates like "Nov 20, 2026" or "20 November 2026".
+  // "20/11" with no year.
+  const short = text.match(/^(\d{1,2})[./-](\d{1,2})$/);
+  if (short) {
+    const a = Number(short[1]);
+    const b = Number(short[2]);
+    const [d, m] = order === "day-first" ? [a, b] : [b, a];
+    return withLikelyYear(m, d);
+  }
+
+  // Written-out dates like "Nov 20, 2026", "20 November 2026" or "Nov 20".
   if (/[a-z]/i.test(text)) {
-    const parsed = new Date(text);
-    if (!Number.isNaN(parsed.getTime())) {
-      return toInputDate(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate());
-    }
+    const hasYear = /\d{4}/.test(text);
+    // Browsers read "Nov 20" as the year 2001, so parse it with a placeholder year instead.
+    const parsed = new Date(hasYear ? text : `${text} 2000`);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return hasYear
+      ? toInputDate(parsed.getFullYear(), parsed.getMonth() + 1, parsed.getDate())
+      : withLikelyYear(parsed.getMonth() + 1, parsed.getDate());
   }
   return null;
 }
