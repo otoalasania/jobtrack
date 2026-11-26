@@ -97,7 +97,12 @@ export function validateRow(values: ApplicationFormInput, line: number): ImportR
 }
 
 // A row the AI cleaned, checked the same way as a row we mapped ourselves.
-export function rowFromCleaned(cleaned: CleanedRow, line: number): ImportRow {
+// Dates are re-read from the original text with our own parser: the AI tends to read
+// 07/11 the American way, and the day order should be the same for the whole sheet.
+export function rowFromCleaned(cleaned: CleanedRow, line: number, dayOrder: DayOrder): ImportRow {
+  const date = (text: string | null, fallback: string | null) =>
+    (text && parseDate(text, dayOrder)) ?? fallback ?? "";
+
   // A swapped range is still a range.
   const [salaryMin, salaryMax] =
     cleaned.salaryMin !== null && cleaned.salaryMax !== null && cleaned.salaryMin > cleaned.salaryMax
@@ -114,8 +119,8 @@ export function rowFromCleaned(cleaned: CleanedRow, line: number): ImportRow {
       source: clip(cleaned.source?.trim() ?? "", 100),
       salaryMin: salaryMin ?? "",
       salaryMax: salaryMax ?? "",
-      appliedAt: cleaned.appliedAt ?? "",
-      followUpAt: cleaned.followUpAt ?? "",
+      appliedAt: date(cleaned.appliedAtText, cleaned.appliedAt),
+      followUpAt: date(cleaned.followUpAtText, cleaned.followUpAt),
       notes: clip(cleaned.notes?.trim() ?? "", 5000),
     },
     line,

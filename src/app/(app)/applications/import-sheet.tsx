@@ -16,12 +16,13 @@ import { buildRows, rowFromCleaned, type ImportRow } from "@/lib/import/build-ro
 import { parseClipboardTable } from "@/lib/import/clipboard";
 import type { Table } from "@/lib/import/links";
 import { readSpreadsheetFile } from "@/lib/import/spreadsheet-file";
-import { detectDayOrder, type DayOrder } from "@/lib/import/values";
+import { detectDayOrder, isAmbiguousDate, type DayOrder } from "@/lib/import/values";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { ImportMapping } from "./import-mapping";
+import { dayOrderItems, ImportMapping } from "./import-mapping";
 import { ImportReview, SkippedRows } from "./import-review";
 
 type Result = { imported: number; skipped: number; invalid: number };
@@ -49,7 +50,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   const [dayOrder, setDayOrder] = useState<DayOrder>("day-first");
   const [mode, setMode] = useState<Mode>("ai");
   const [cleaning, setCleaning] = useState<{ done: number; total: number } | null>(null);
-  const [cleaned, setCleaned] = useState<Map<number, ImportRow> | null>(null);
+  const [cleaned, setCleaned] = useState<Map<number, CleanedRow> | null>(null);
   const [aiNote, setAiNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
@@ -148,7 +149,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       );
     }
 
-    const results = new Map<number, ImportRow>();
+    const results = new Map<number, CleanedRow>();
     let done = 0;
     let notSetUp = false;
 
@@ -160,7 +161,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
         const response = await cleanImportRows({ headers: headers.map((h) => h.slice(0, 200)), rows: batch });
         if (request !== aiRequest.current) return;
         if (response.error?.includes("isn't set up")) notSetUp = true;
-        response.rows?.forEach((row: CleanedRow) => results.set(row.row, rowFromCleaned(row, row.row)));
+        response.rows?.forEach((row) => results.set(row.row, row));
         done += batch.length;
         setCleaning({ done, total: rows.length });
       }
@@ -183,6 +184,11 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     if (missed > 0) {
       setAiNote(`AI couldn't read ${missed} ${missed === 1 ? "row" : "rows"}; those were matched by column names.`);
     }
+    // One day order for the whole sheet, worked out from every date the AI found.
+    const dateTexts = [...results.values()].flatMap((row) =>
+      [row.appliedAtText, row.followUpAtText].filter((text): text is string => Boolean(text)),
+    );
+    setDayOrder(detectDayOrder(dateTexts));
     setCleaned(results);
   }
 
@@ -191,8 +197,19 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     [table, targets, dayOrder],
   );
   // AI rows where we have them, the column-name guess for anything the AI missed.
-  const rows =
-    mode === "ai" && cleaned ? manualRows.map((row) => cleaned.get(row.line) ?? row) : manualRows;
+  const aiRows = useMemo(() => {
+    if (!cleaned) return null;
+    const byLine = new Map<number, ImportRow>();
+    cleaned.forEach((row, line) => byLine.set(line, rowFromCleaned(row, line, dayOrder)));
+    return byLine;
+  }, [cleaned, dayOrder]);
+  const rows = mode === "ai" && aiRows ? manualRows.map((row) => aiRows.get(row.line) ?? row) : manualRows;
+  // Only ask about day order when some dates could really be read both ways.
+  const hasAmbiguousDates = cleaned
+    ? [...cleaned.values()].some(
+        (row) => isAmbiguousDate(row.appliedAtText ?? "") || isAmbiguousDate(row.followUpAtText ?? ""),
+      )
+    : false;
   const ready = rows.filter((row) => row.errors.length === 0);
   const broken = rows.filter((row) => row.errors.length > 0);
 
@@ -306,6 +323,28 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
                 )
               )}
               {aiNote && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{aiNote}</p>}
+
+              {mode === "ai" && hasAmbiguousDates && (
+                <div className="flex flex-wrap items-center gap-3 text-sm">
+                  <span>Your dates are written as</span>
+                  <Select
+                    items={dayOrderItems}
+                    value={dayOrder}
+                    onValueChange={(value) => value && setDayOrder(value as DayOrder)}
+                  >
+                    <SelectTrigger size="sm" className="w-56" aria-label="How dates are written">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {dayOrderItems.map((item) => (
+                        <SelectItem key={item.value} value={item.value}>
+                          {item.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
 
               {mode === "manual" && (
                 <ImportMapping

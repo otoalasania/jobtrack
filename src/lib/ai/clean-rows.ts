@@ -14,7 +14,9 @@ const cleanedRowSchema = z.object({
   salaryMin: z.number().int().nullable(),
   salaryMax: z.number().int().nullable(),
   appliedAt: z.string().nullable().describe("YYYY-MM-DD"),
+  appliedAtText: z.string().nullable().describe("The applied date exactly as written in the sheet"),
   followUpAt: z.string().nullable().describe("YYYY-MM-DD"),
+  followUpAtText: z.string().nullable().describe("The follow-up date exactly as written in the sheet"),
   notes: z.string().nullable(),
 });
 
@@ -31,7 +33,8 @@ For every row return:
 - location: city / country / "Remote" / "Hybrid, City". Merge columns like City + Country.
 - source: where the job was found, as a short name: LinkedIn, Indeed, Glassdoor, Referral, Company website, Recruiter, Job fair, or the job board's name. Details like who referred them go in notes.
 - salaryMin, salaryMax: yearly numbers. "60k" is 60000. A single number goes in both. null if none.
-- appliedAt, followUpAt: dates as YYYY-MM-DD. Read any format. A date without a year is the most recent such date that is not in the future (allow up to a month ahead for follow-ups). Use the other rows to tell day/month order apart.
+- appliedAt, followUpAt: dates as YYYY-MM-DD. Read any format. A date without a year is the most recent such date that is not in the future (allow up to a month ahead for follow-ups). For 03/04-style dates assume day first unless the sheet clearly uses month first.
+- appliedAtText, followUpAtText: the same dates copied exactly as written in the cell, so they can be checked.
 - notes: anything else useful, as short "Label: value" lines (recruiter, contact, next step, comments). Leave out empty values, row numbers, checkboxes and values you already used above. null if nothing is left.
 
 Never invent data that isn't in the row. Return one entry per row, with its row number.

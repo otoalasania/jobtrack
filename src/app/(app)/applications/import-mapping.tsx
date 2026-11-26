@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 const targetItems = Object.entries(IMPORT_TARGETS).map(([value, label]) => ({ value, label }));
-const dayOrderItems = [
+export const dayOrderItems = [
   { value: "day-first", label: "Day first (26/11/2026)" },
   { value: "month-first", label: "Month first (11/26/2026)" },
 ];
