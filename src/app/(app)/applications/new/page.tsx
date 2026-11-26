@@ -14,7 +14,7 @@ export default function NewApplicationPage() {
         ← Back to applications
       </Link>
       <h1 className="mt-4 mb-6 text-2xl font-semibold">New application</h1>
-      <ApplicationForm action={createApplication} />
+      <ApplicationForm action={createApplication} showAutofill />
     </main>
   );
 }

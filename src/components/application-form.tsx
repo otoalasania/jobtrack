@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ApplicationActionResult } from "@/actions/applications";
+import type { ExtractedApplication } from "@/lib/ai/extract-application";
 import {
   APPLICATION_STATUSES,
   STATUS_LABELS,
@@ -13,6 +14,7 @@ import {
   type ApplicationFormInput,
   type ApplicationInput,
 } from "@/lib/validations/application";
+import { AutofillPanel } from "@/components/autofill-panel";
 import { FormField } from "@/components/form-field";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -47,12 +49,14 @@ type ApplicationFormProps = {
   action: (input: unknown) => Promise<ApplicationActionResult>;
   defaultValues?: ApplicationFormInput;
   submitLabel?: string;
+  showAutofill?: boolean;
 };
 
 export function ApplicationForm({
   action,
   defaultValues = emptyValues,
   submitLabel = "Save application",
+  showAutofill = false,
 }: ApplicationFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -61,6 +65,7 @@ export function ApplicationForm({
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<ApplicationFormInput, unknown, ApplicationInput>({
     resolver: zodResolver(applicationSchema),
@@ -82,8 +87,18 @@ export function ApplicationForm({
     if (result.error) setServerError(result.error);
   }
 
+  function handleAutofill(data: ExtractedApplication) {
+    // Only touch fields the AI actually found, so it never wipes what you typed.
+    for (const [field, value] of Object.entries(data)) {
+      if (value === null || value === "") continue;
+      setValue(field as keyof ApplicationFormInput, value, { shouldDirty: true, shouldValidate: true });
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5">
+      {showAutofill && <AutofillPanel onFill={handleAutofill} />}
+
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField
           id="company"
