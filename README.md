@@ -5,11 +5,14 @@ see where each one stands, and don't forget to follow up.
 
 ## Features
 
-- Email and password accounts
-- Add, edit and delete applications, with a status history for each one
-- Search, filter by status and pagination
-- Dashboard with stats, upcoming follow-ups and recent activity
+- Try it without signing up: one click makes a demo account with sample jobs
+- Email and password accounts, with password reset by email
+- Table view (sortable, 25–100 rows per page) and a drag-and-drop board view
+- Add and edit applications in a side panel, with a status history for each one
+- Select rows to change their status, delete them or export them as CSV
+- Import from CSV, Excel or a paste from Google Sheets; AI cleans every row
 - AI autofill: paste a job posting and the form fills itself in (Gemini)
+- Dashboard with stats, applications per week, a funnel and upcoming follow-ups
 - REST API, see [docs/API.md](docs/API.md)
 
 ## Stack
@@ -32,6 +35,10 @@ Open http://localhost:3000 and create an account.
 
 AI autofill is optional. Without `GOOGLE_GENERATIVE_AI_API_KEY` the rest of
 the app works as usual and the autofill button shows a short message instead.
+
+Password reset emails go through [Resend](https://resend.com). Set
+`RESEND_API_KEY` (and `EMAIL_FROM` once you have your own domain). Without a
+key, the reset link is printed in the terminal, which is enough for local dev.
 
 ## Scripts
 
