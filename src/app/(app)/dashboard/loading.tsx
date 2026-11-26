@@ -2,7 +2,7 @@ import { Skeleton } from "@/components/skeleton";
 
 export default function DashboardLoading() {
   return (
-    <main className="mx-auto w-full max-w-5xl p-6">
+    <main className="mx-auto w-full max-w-6xl p-6">
       <Skeleton className="mb-6 h-8 w-48" />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (

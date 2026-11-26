@@ -30,7 +30,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-5xl p-6">
+    <main className="mx-auto w-full max-w-6xl p-6">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <h1 className="text-2xl font-semibold">Hi {firstName} 👋</h1>
         <Link href="/applications?new=1" className={buttonVariants()}>
