@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { applications, statusHistory } from "@/db/schema";
 import { PAGE_SIZE, type ApplicationFilters } from "@/lib/validations/application-filters";
 import type { ApplicationInput } from "@/lib/validations/application";
+import type { ApplicationStatus } from "@/lib/application-status";
 
 export function isValidId(id: unknown): id is string {
   return z.uuid().safeParse(id).success;
@@ -56,14 +57,8 @@ export async function listApplications(userId: string, filters: ApplicationFilte
 
   const [rows, [{ total }]] = await Promise.all([
     db
-      .select({
-        id: applications.id,
-        company: applications.company,
-        role: applications.role,
-        status: applications.status,
-        location: applications.location,
-        updatedAt: applications.updatedAt,
-      })
+      // Full rows on purpose: the edit panel opens straight from this data.
+      .select()
       .from(applications)
       .where(where)
       .orderBy(desc(applications.updatedAt), desc(applications.id))
@@ -127,6 +122,28 @@ export async function updateOwnedApplication(id: string, userId: string, data: A
   } else {
     await update;
   }
+  return true;
+}
+
+export async function updateOwnedApplicationStatus(
+  id: string,
+  userId: string,
+  status: ApplicationStatus,
+) {
+  const owned = and(eq(applications.id, id), eq(applications.userId, userId));
+
+  const [current] = await db
+    .select({ status: applications.status })
+    .from(applications)
+    .where(owned)
+    .limit(1);
+  if (!current) return false;
+  if (current.status === status) return true;
+
+  await db.batch([
+    db.update(applications).set({ status }).where(owned),
+    db.insert(statusHistory).values({ applicationId: id, status }),
+  ]);
   return true;
 }
 

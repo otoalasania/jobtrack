@@ -1,25 +1,36 @@
 "use server";
 
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { APPLICATION_STATUSES } from "@/lib/application-status";
 import {
   deleteOwnedApplication,
   insertApplication,
   isValidId,
   updateOwnedApplication,
+  updateOwnedApplicationStatus,
 } from "@/lib/data/applications";
 import { applicationSchema } from "@/lib/validations/application";
 
 export type ApplicationActionResult = {
+  ok?: boolean;
   error?: string;
   fieldErrors?: Partial<Record<string, string[]>>;
 };
 
+const NOT_SIGNED_IN = { error: "You must be signed in." };
+// Same message for "doesn't exist" and "not yours", so we never confirm someone else's data.
+const NOT_FOUND = { error: "This application doesn't exist anymore." };
+
 async function getSession() {
   return auth.api.getSession({ headers: await headers() });
+}
+
+function revalidateApplications() {
+  revalidatePath("/applications");
+  revalidatePath("/dashboard");
 }
 
 // Input is `unknown` on purpose: anyone can call a Server Action with any payload,
@@ -27,7 +38,7 @@ async function getSession() {
 export async function createApplication(input: unknown): Promise<ApplicationActionResult> {
   // Server Actions are public POST endpoints, so auth is checked here, not only in the proxy.
   const session = await getSession();
-  if (!session) return { error: "You must be signed in." };
+  if (!session) return NOT_SIGNED_IN;
 
   // Re-validate on the server: client-side checks can be skipped or bypassed.
   const parsed = applicationSchema.safeParse(input);
@@ -35,72 +46,86 @@ export async function createApplication(input: unknown): Promise<ApplicationActi
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  let id: string;
   try {
     // Owner comes from the session, never the form, so nobody can create rows for another user.
-    id = await insertApplication(session.user.id, parsed.data);
+    await insertApplication(session.user.id, parsed.data);
   } catch (error) {
     console.error("createApplication failed", error);
     return { error: "Could not save the application. Please try again." };
   }
 
-  revalidatePath("/applications");
-  revalidatePath("/dashboard");
-  // redirect() throws, so it must stay outside the try/catch or the catch would swallow it.
-  redirect(`/applications/${id}`);
+  revalidateApplications();
+  return { ok: true };
 }
 
-// `id` comes from .bind() on the edit page, but a caller can still send anything, so it's unknown too.
+// `id` comes from .bind() in the edit panel, but a caller can still send anything, so it's unknown too.
 export async function updateApplication(
   id: unknown,
   input: unknown,
 ): Promise<ApplicationActionResult> {
   const session = await getSession();
-  if (!session) return { error: "You must be signed in." };
+  if (!session) return NOT_SIGNED_IN;
 
-  // A malformed id would make Postgres throw on the uuid column; treat it as "not found" instead.
-  if (!isValidId(id)) notFound();
+  // A malformed id would make Postgres throw on the uuid column.
+  if (!isValidId(id)) return NOT_FOUND;
 
   const parsed = applicationSchema.safeParse(input);
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
 
-  let found: boolean;
   try {
-    found = await updateOwnedApplication(id, session.user.id, parsed.data);
+    const found = await updateOwnedApplication(id, session.user.id, parsed.data);
+    if (!found) return NOT_FOUND;
   } catch (error) {
     console.error("updateApplication failed", error);
     return { error: "Could not save your changes. Please try again." };
   }
 
-  // 404, not 403: we don't confirm that someone else's application exists.
-  if (!found) notFound();
+  revalidateApplications();
+  return { ok: true };
+}
 
-  revalidatePath("/applications");
-  revalidatePath(`/applications/${id}`);
-  revalidatePath("/dashboard");
-  redirect(`/applications/${id}`);
+const statusSchema = z.enum(APPLICATION_STATUSES);
+
+export async function updateApplicationStatus(
+  id: unknown,
+  status: unknown,
+): Promise<ApplicationActionResult> {
+  const session = await getSession();
+  if (!session) return NOT_SIGNED_IN;
+
+  if (!isValidId(id)) return NOT_FOUND;
+
+  const parsed = statusSchema.safeParse(status);
+  if (!parsed.success) return { error: "Unknown status." };
+
+  try {
+    const found = await updateOwnedApplicationStatus(id, session.user.id, parsed.data);
+    if (!found) return NOT_FOUND;
+  } catch (error) {
+    console.error("updateApplicationStatus failed", error);
+    return { error: "Could not change the status. Please try again." };
+  }
+
+  revalidateApplications();
+  return { ok: true };
 }
 
 export async function deleteApplication(id: unknown): Promise<ApplicationActionResult> {
   const session = await getSession();
-  if (!session) return { error: "You must be signed in." };
+  if (!session) return NOT_SIGNED_IN;
 
-  if (!isValidId(id)) notFound();
+  if (!isValidId(id)) return NOT_FOUND;
 
-  let deleted: boolean;
   try {
-    deleted = await deleteOwnedApplication(id, session.user.id);
+    const deleted = await deleteOwnedApplication(id, session.user.id);
+    if (!deleted) return NOT_FOUND;
   } catch (error) {
     console.error("deleteApplication failed", error);
     return { error: "Could not delete the application. Please try again." };
   }
 
-  // Nothing deleted means it isn't ours (or doesn't exist), and we don't say which.
-  if (!deleted) notFound();
-
-  revalidatePath("/applications");
-  revalidatePath("/dashboard");
-  redirect("/applications");
+  revalidateApplications();
+  return { ok: true };
 }
