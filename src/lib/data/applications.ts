@@ -1,8 +1,12 @@
-import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { applications, statusHistory } from "@/db/schema";
-import { PAGE_SIZE, type ApplicationFilters } from "@/lib/validations/application-filters";
+import {
+  DEFAULT_DIRECTION,
+  type ApplicationFilters,
+  type SortColumn,
+} from "@/lib/validations/application-filters";
 import type { ApplicationInput } from "@/lib/validations/application";
 import type { ApplicationStatus } from "@/lib/application-status";
 
@@ -40,6 +44,29 @@ function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
+const sortColumns: Record<SortColumn, AnyColumn> = {
+  updated: applications.updatedAt,
+  company: applications.company,
+  role: applications.role,
+  // A Postgres enum sorts in the order it was declared: saved → applied → … → rejected.
+  status: applications.status,
+  source: applications.source,
+  applied: applications.appliedAt,
+  followUp: applications.followUpAt,
+};
+
+function orderFor(filters: ApplicationFilters): SQL[] {
+  const column = sortColumns[filters.sort];
+  const direction = filters.dir ?? DEFAULT_DIRECTION[filters.sort];
+  const isText = filters.sort === "company" || filters.sort === "role" || filters.sort === "source";
+  // Sort text without caring about case, and keep empty values at the bottom either way.
+  const value = isText ? sql`lower(${column})` : sql`${column}`;
+  const primary = direction === "asc" ? sql`${value} asc nulls last` : sql`${value} desc nulls last`;
+
+  // Imported rows share one updatedAt, so the applied date and id break ties.
+  return [primary, sql`${applications.appliedAt} desc nulls last`, desc(applications.id)];
+}
+
 export async function listApplications(userId: string, filters: ApplicationFilters) {
   const conditions: (SQL | undefined)[] = [eq(applications.userId, userId)];
 
@@ -59,14 +86,13 @@ export async function listApplications(userId: string, filters: ApplicationFilte
       .select()
       .from(applications)
       .where(where)
-      // Imported rows share one updatedAt, so the applied date breaks the tie.
-      .orderBy(desc(applications.updatedAt), sql`${applications.appliedAt} desc nulls last`, desc(applications.id))
-      .limit(PAGE_SIZE)
-      .offset((filters.page - 1) * PAGE_SIZE),
+      .orderBy(...orderFor(filters))
+      .limit(filters.size)
+      .offset((filters.page - 1) * filters.size),
     db.select({ total: count() }).from(applications).where(where),
   ]);
 
-  return { rows, total, pageCount: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
+  return { rows, total, pageCount: Math.max(1, Math.ceil(total / filters.size)) };
 }
 
 // Cleared optional fields come back as undefined, but Drizzle skips undefined in an update.

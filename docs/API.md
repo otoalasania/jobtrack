@@ -10,7 +10,7 @@ Errors look like `{ "error": "..." }`. Validation errors (422) also include
 
 | Method | Path                     | Description                         |
 | ------ | ------------------------ | ----------------------------------- |
-| GET    | `/api/applications`      | List, 10 per page                   |
+| GET    | `/api/applications`      | List, 50 per page by default        |
 | POST   | `/api/applications`      | Create                              |
 | GET    | `/api/applications/:id`  | One application with status history |
 | PUT    | `/api/applications/:id`  | Replace an application              |
@@ -21,6 +21,9 @@ Errors look like `{ "error": "..." }`. Validation errors (422) also include
 - `q` – search in company and role
 - `status` – `saved`, `applied`, `interview`, `offer` or `rejected`
 - `page` – starts at 1
+- `size` – rows per page: `25`, `50` (default) or `100`
+- `sort` – `updated` (default), `company`, `role`, `status`, `source`, `applied` or `followUp`
+- `dir` – `asc` or `desc`; each sort has a sensible default
 
 Response:
 
