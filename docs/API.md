@@ -22,7 +22,7 @@ Errors look like `{ "error": "..." }`. Validation errors (422) also include
 - `status` – `saved`, `applied`, `interview`, `offer` or `rejected`
 - `page` – starts at 1
 - `size` – rows per page: `25`, `50` (default) or `100`
-- `sort` – `updated` (default), `company`, `role`, `status`, `source`, `applied` or `followUp`
+- `sort` – `applied` (default), `updated`, `company`, `role`, `status`, `source` or `followUp`
 - `dir` – `asc` or `desc`; each sort has a sensible default
 
 Response:

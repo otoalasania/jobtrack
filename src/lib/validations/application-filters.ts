@@ -8,6 +8,9 @@ export const SORT_COLUMNS = ["updated", "company", "role", "status", "source", "
 export type SortColumn = (typeof SORT_COLUMNS)[number];
 export type SortDirection = "asc" | "desc";
 
+// Newest sent first, so editing an old application doesn't move it to the top.
+export const DEFAULT_SORT: SortColumn = "applied";
+
 // Text reads best A→Z, dates newest first, statuses in pipeline order.
 export const DEFAULT_DIRECTION: Record<SortColumn, SortDirection> = {
   updated: "desc",
@@ -29,7 +32,7 @@ export const applicationFiltersSchema = z.object({
     .number()
     .refine((n) => (PAGE_SIZES as readonly number[]).includes(n))
     .catch(DEFAULT_PAGE_SIZE),
-  sort: z.enum(SORT_COLUMNS).catch("updated"),
+  sort: z.enum(SORT_COLUMNS).catch(DEFAULT_SORT),
   dir: z.enum(["asc", "desc"]).optional().catch(undefined),
 });
 
@@ -47,7 +50,7 @@ export function parseApplicationFilters(
     status: first(params.status) || undefined,
     page: first(params.page) ?? 1,
     size: first(params.size) ?? DEFAULT_PAGE_SIZE,
-    sort: first(params.sort) ?? "updated",
+    sort: first(params.sort) ?? DEFAULT_SORT,
     dir: first(params.dir) || undefined,
   });
 }
@@ -57,7 +60,7 @@ export function filtersToParams(filters: Partial<ApplicationFilters>) {
   const params = new URLSearchParams();
   if (filters.q) params.set("q", filters.q);
   if (filters.status) params.set("status", filters.status);
-  if (filters.sort && filters.sort !== "updated") params.set("sort", filters.sort);
+  if (filters.sort && filters.sort !== DEFAULT_SORT) params.set("sort", filters.sort);
   if (filters.dir && filters.sort && filters.dir !== DEFAULT_DIRECTION[filters.sort]) {
     params.set("dir", filters.dir);
   }

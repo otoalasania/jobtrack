@@ -63,8 +63,8 @@ function orderFor(filters: ApplicationFilters): SQL[] {
   const value = isText ? sql`lower(${column})` : sql`${column}`;
   const primary = direction === "asc" ? sql`${value} asc nulls last` : sql`${value} desc nulls last`;
 
-  // Imported rows share one updatedAt, so the applied date and id break ties.
-  return [primary, sql`${applications.appliedAt} desc nulls last`, desc(applications.id)];
+  // Ties (same day, or no date yet) fall back to the newest added first.
+  return [primary, sql`${applications.appliedAt} desc nulls last`, desc(applications.createdAt), desc(applications.id)];
 }
 
 export async function listApplications(userId: string, filters: ApplicationFilters) {
