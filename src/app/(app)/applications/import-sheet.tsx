@@ -152,15 +152,17 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     const results = new Map<number, CleanedRow>();
     let done = 0;
     let notSetUp = false;
+    let rateLimited = false;
 
     // A few batches at a time: faster than one by one, gentler than all at once.
     let next = 0;
     async function worker() {
-      while (next < batches.length && !notSetUp) {
+      while (next < batches.length && !notSetUp && !rateLimited) {
         const batch = batches[next++];
         const response = await cleanImportRows({ headers: headers.map((h) => h.slice(0, 200)), rows: batch });
         if (request !== aiRequest.current) return;
         if (response.error?.includes("isn't set up")) notSetUp = true;
+        if (response.rateLimited) rateLimited = true;
         response.rows?.forEach((row) => results.set(row.row, row));
         done += batch.length;
         setCleaning({ done, total: rows.length });
@@ -175,7 +177,9 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       setAiNote(
         notSetUp
           ? "AI isn't set up, so match the columns yourself."
-          : "AI couldn't read your sheet, so match the columns yourself.",
+          : rateLimited
+            ? "AI has read a lot of rows for you this hour, so match the columns yourself."
+            : "AI couldn't read your sheet, so match the columns yourself.",
       );
       return;
     }

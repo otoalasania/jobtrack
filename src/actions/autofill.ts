@@ -5,6 +5,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { extractApplication, type ExtractedApplication } from "@/lib/ai/extract-application";
 import { isAiConfigured } from "@/lib/ai/model";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 const postingSchema = z
   .string()
@@ -24,6 +25,11 @@ export async function autofillFromPosting(posting: unknown): Promise<AutofillRes
 
   const parsed = postingSchema.safeParse(posting);
   if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  // Every call costs money, so one account can't run it in a loop.
+  if (!(await checkRateLimit("autofill", session.user.id))) {
+    return { error: "You've used autofill a lot this hour. Try again later or fill it in by hand." };
+  }
 
   try {
     return { data: await extractApplication(parsed.data) };

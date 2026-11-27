@@ -53,3 +53,10 @@ export const statusHistory = pgTable("status_history", {
 
 export type Application = typeof applications.$inferSelect; 
 export type NewApplication = typeof applications.$inferInsert;
+// Counters for rate limits. Serverless instances share no memory, so the count lives here.
+export const rateLimits = pgTable("rate_limits", {
+  // What is limited and for whom, e.g. "autofill:<userId>" or "demo:<ip>".
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStart: timestamp("window_start").notNull(),
+});

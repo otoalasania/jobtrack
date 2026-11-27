@@ -102,7 +102,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <p className="mt-3 text-sm text-muted-foreground">
               {demo === "failed"
                 ? "Sorry, the demo couldn't start. Please try again."
-                : "The demo needs no sign-up. It's filled with sample jobs."}
+                : demo === "limited"
+                  ? "Lots of demos were started from your network. Please try again in an hour."
+                  : "The demo needs no sign-up. It's filled with sample jobs."}
             </p>
 
             <ul className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground lg:justify-start">
