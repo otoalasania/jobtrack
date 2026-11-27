@@ -199,6 +199,12 @@ export async function updateOwnedApplication(id: string, userId: string, data: A
   return true;
 }
 
+// Dates are stored as midnight UTC, like the date picker in the form saves them.
+function todayUtc() {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
+
 export async function updateOwnedApplicationStatus(
   id: string,
   userId: string,
@@ -215,11 +221,7 @@ export async function updateOwnedApplicationStatus(
   if (current.status === status) return true;
 
   // Moving a saved job to "Applied" means you sent it today, same as in the form.
-  const today = new Date();
-  const appliedAt =
-    status === "applied" && !current.appliedAt
-      ? new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()))
-      : undefined;
+  const appliedAt = status === "applied" && !current.appliedAt ? todayUtc() : undefined;
 
   await db.batch([
     db.update(applications).set({ status, appliedAt }).where(owned),
@@ -257,7 +259,11 @@ export async function updateOwnedApplicationsStatus(
   await db.batch([
     db
       .update(applications)
-      .set({ status })
+      .set({
+        status,
+        // Same rule as a single status change: jobs moved to "Applied" without a date get today.
+        ...(status === "applied" && { appliedAt: sql`coalesce(${applications.appliedAt}, ${todayUtc().toISOString()}::timestamp)` }),
+      })
       .where(and(inArray(applications.id, changingIds), eq(applications.userId, userId))),
     db.insert(statusHistory).values(changingIds.map((applicationId) => ({ applicationId, status }))),
   ]);
