@@ -14,6 +14,7 @@ import { createApplication, updateApplication } from "@/actions/applications";
 import { toFormValues } from "@/lib/application-form-values";
 import { ApplicationForm } from "@/components/application-form";
 import { DeleteApplicationButton } from "@/components/delete-application-button";
+import { StatusHistory } from "@/components/status-history";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationFilters } from "./application-filters";
@@ -191,6 +192,7 @@ export function ApplicationsBoard({
                   submitLabel="Save"
                   onSuccess={close}
                   onCancel={close}
+                  afterFields={<StatusHistory applicationId={panel.application.id} />}
                   footerStart={
                     <DeleteApplicationButton
                       id={panel.application.id}

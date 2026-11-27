@@ -43,6 +43,8 @@ type ApplicationFormProps = {
   onCancel?: () => void;
   // Extra buttons on the left of the footer, e.g. delete.
   footerStart?: React.ReactNode;
+  // Shown under the fields, inside the scrolling area, e.g. the status history.
+  afterFields?: React.ReactNode;
 };
 
 export function ApplicationForm({
@@ -53,6 +55,7 @@ export function ApplicationForm({
   onSuccess,
   onCancel,
   footerStart,
+  afterFields,
 }: ApplicationFormProps) {
   const [serverError, setServerError] = useState<string | null>(null);
   const [showMore, setShowMore] = useState(() =>
@@ -245,6 +248,8 @@ export function ApplicationForm({
             {serverError}
           </p>
         )}
+
+        {afterFields}
       </div>
 
       <div className="flex items-center gap-2 border-t px-5 py-4">
