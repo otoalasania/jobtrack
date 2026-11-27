@@ -5,6 +5,7 @@ import {
   BarChart3Icon,
   BellIcon,
   BriefcaseIcon,
+  CheckIcon,
   CheckSquareIcon,
   FileSpreadsheetIcon,
   KanbanIcon,
@@ -48,6 +49,8 @@ const features = [
   },
 ];
 
+const highlights = ["CSV & Excel import", "AI autofill", "Follow-up reminders"];
+
 const steps = [
   { title: "Add your jobs", text: "Import the sheet you already have, or add jobs one by one in seconds." },
   { title: "Keep them moving", text: "Update a status in one click as you hear back. Every change is saved." },
@@ -77,32 +80,40 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto w-full max-w-6xl px-6 pt-16 pb-12 text-center sm:pt-24">
-          <p className="mx-auto mb-5 w-fit rounded-full border px-3 py-1 text-sm text-muted-foreground">
-            Free · Bring your own spreadsheet
-          </p>
-          <h1 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-            Your job search, finally organized.
-          </h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground">
-            Track every application, see where each one stands and never miss a follow-up. Import
-            your old sheet in a minute.
-          </p>
+        <section className="mx-auto grid w-full max-w-7xl items-center gap-16 overflow-x-clip px-6 pt-10 pb-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:pt-14">
+          <div className="text-center lg:text-left">
+            <p className="mx-auto mb-5 flex w-fit items-center gap-2 rounded-full border bg-background px-3 py-1 text-sm text-muted-foreground lg:mx-0">
+              <span className="size-1.5 rounded-full bg-emerald-500" /> Free · Bring your own spreadsheet
+            </p>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+              Your job search, finally organized.
+            </h1>
+            <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground lg:mx-0">
+              Track every application in a table or on a board, see where each one stands and never
+              miss a follow-up. Import your old sheet in a minute.
+            </p>
 
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className={buttonVariants({ size: "lg" })}>
-              Get started free
-            </Link>
-            <DemoButton />
+            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
+              <Link href="/signup" className={buttonVariants({ size: "lg" })}>
+                Get started free
+              </Link>
+              <DemoButton />
+            </div>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {demo === "failed"
+                ? "Sorry, the demo couldn't start. Please try again."
+                : "The demo needs no sign-up. It's filled with sample jobs."}
+            </p>
+
+            <ul className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground lg:justify-start">
+              {highlights.map((item) => (
+                <li key={item} className="flex items-center gap-1.5">
+                  <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" /> {item}
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">
-            {demo === "failed"
-              ? "Sorry, the demo couldn't start. Please try again."
-              : "The demo needs no sign-up. It's filled with sample jobs."}
-          </p>
-        </section>
 
-        <section className="mx-auto w-full max-w-6xl px-6 pb-24">
           <ProductPreview />
         </section>
 
