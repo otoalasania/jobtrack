@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SettingsIcon } from "lucide-react";
-import { LogoMark } from "@/components/logo";
+import { Logo, LogoMark } from "@/components/logo";
 import { cn } from "cn";
 import { SignOutButton } from "@/components/sign-out-button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -21,8 +21,9 @@ export function AppHeader({ userName }: { userName: string }) {
     <header className="border-b">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2.5 px-4 sm:gap-6 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-          <LogoMark />
-          <span className="hidden tracking-tight sm:inline">JobTrack</span>
+          {/* Just the tile on a phone, so the menu fits. */}
+          <LogoMark className="sm:hidden" />
+          <Logo className="hidden sm:block" />
         </Link>
         <nav className="flex items-center gap-3 text-sm sm:gap-4">
           {links.map((link) => {

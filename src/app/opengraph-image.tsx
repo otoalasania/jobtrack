@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { TILE_PATH, WORD_PATH } from "@/components/logo";
 
 export const alt = "JobTrack: your job search, finally organized";
 export const size = { width: 1200, height: 630 };
@@ -28,27 +29,11 @@ export default function OpengraphImage() {
           color: "#0a0a0a",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 600 }}>
-          <div
-            style={{
-              width: 48,
-              height: 48,
-              borderRadius: 12,
-              background: "linear-gradient(135deg, #0ea5e9, #10b981)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {/* Same mark as components/logo.tsx */}
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="white">
-              <rect x="3.5" y="4" width="4.5" height="16" rx="1.5" />
-              <rect x="9.75" y="4" width="4.5" height="11" rx="1.5" opacity="0.85" />
-              <rect x="16" y="4" width="4.5" height="6" rx="1.5" opacity="0.7" />
-            </svg>
-          </div>
-          JobTrack
-        </div>
+        {/* The same logo as the site header. */}
+        <svg width="250" height="48" viewBox="0 0 125 24" fill="#0a0a0a">
+          <path fillRule="evenodd" d={TILE_PATH} />
+          <path d={WORD_PATH} />
+        </svg>
         <div style={{ marginTop: 36, fontSize: 68, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
           Your job search, finally organized.
         </div>

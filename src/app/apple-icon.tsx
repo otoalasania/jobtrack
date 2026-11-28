@@ -14,13 +14,14 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #0ea5e9, #10b981)",
+          background: "#0a0a0a",
         }}
       >
-        <svg width="120" height="120" viewBox="0 0 24 24" fill="white">
-          <rect x="3.5" y="4" width="4.5" height="16" rx="1.5" />
-          <rect x="9.75" y="4" width="4.5" height="11" rx="1.5" opacity="0.85" />
-          <rect x="16" y="4" width="4.5" height="6" rx="1.5" opacity="0.7" />
+        {/* The logo's three columns, white on the black tile. */}
+        <svg width="180" height="180" viewBox="0 0 24 24" fill="white">
+          <rect x="5.25" y="5.5" width="3.5" height="13" rx="1.25" />
+          <rect x="10.25" y="5.5" width="3.5" height="9" rx="1.25" />
+          <rect x="15.25" y="5.5" width="3.5" height="5" rx="1.25" />
         </svg>
       </div>
     ),

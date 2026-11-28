@@ -196,7 +196,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted-foreground">
-          <Logo markClassName="size-5 rounded-md" className="text-foreground" />
+          <Logo className="h-5 text-foreground" />
           <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             Built with Next.js, Postgres and a bit of AI.
             <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
