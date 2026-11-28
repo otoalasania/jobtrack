@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Papa from "papaparse";
 import { DownloadIcon, Trash2Icon, XIcon } from "lucide-react";
 import type { Application } from "@/db/schema";
 import { bulkDelete, bulkUpdateStatus } from "@/actions/applications";
 import { APPLICATION_STATUSES, STATUS_LABELS, type ApplicationStatus } from "@/lib/application-status";
-import { toDateInputValue } from "@/lib/format";
+import { applicationsToCsv, exportFileName } from "@/lib/export";
 import { StatusDot } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,26 +23,10 @@ import {
 const statusItems = APPLICATION_STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }));
 
 function exportCsv(rows: Application[]) {
-  const csv = Papa.unparse(
-    rows.map((row) => ({
-      Company: row.company,
-      Role: row.role,
-      Status: STATUS_LABELS[row.status],
-      Source: row.source ?? "",
-      Location: row.location ?? "",
-      "Min salary": row.salaryMin ?? "",
-      "Max salary": row.salaryMax ?? "",
-      Applied: toDateInputValue(row.appliedAt),
-      "Follow up": toDateInputValue(row.followUpAt),
-      "Job link": row.url ?? "",
-      Notes: row.notes ?? "",
-    })),
-  );
-  // The BOM makes Excel open the file as UTF-8, so names like "Zürich" stay readable.
-  const blob = new Blob(["﻿", csv], { type: "text/csv;charset=utf-8" });
+  const blob = new Blob([applicationsToCsv(rows)], { type: "text/csv;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = `jobtrack-${toDateInputValue(new Date())}.csv`;
+  link.download = exportFileName("csv");
   link.click();
   URL.revokeObjectURL(link.href);
 }

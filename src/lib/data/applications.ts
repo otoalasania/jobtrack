@@ -289,3 +289,26 @@ export async function deleteOwnedApplications(ids: string[], userId: string) {
     .returning({ id: applications.id });
   return deleted.length;
 }
+
+// Everything one user has, for the "download your data" button in settings.
+export async function exportUserData(userId: string) {
+  const [rows, history] = await Promise.all([
+    db
+      .select()
+      .from(applications)
+      .where(eq(applications.userId, userId))
+      .orderBy(sql`${applications.appliedAt} desc nulls last`, desc(applications.createdAt)),
+    db
+      .select({
+        applicationId: statusHistory.applicationId,
+        status: statusHistory.status,
+        changedAt: statusHistory.changedAt,
+      })
+      .from(statusHistory)
+      .innerJoin(applications, eq(statusHistory.applicationId, applications.id))
+      .where(eq(applications.userId, userId))
+      .orderBy(statusHistory.changedAt),
+  ]);
+
+  return { rows, history };
+}

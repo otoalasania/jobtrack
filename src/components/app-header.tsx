@@ -10,6 +10,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const links = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/applications", label: "Applications" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function AppHeader({ userName }: { userName: string }) {

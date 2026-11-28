@@ -18,5 +18,10 @@ export const auth = betterAuth({
       await sendEmail({ to: user.email, ...resetPasswordEmail(user.name, url) });
     },
   },
+  user: {
+    // For "Delete account" in settings. It asks for the password, and the
+    // database cascades the delete to sessions, applications and history.
+    deleteUser: { enabled: true },
+  },
   plugins: [nextCookies()],
 });
