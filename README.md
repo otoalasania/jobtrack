@@ -1,67 +1,138 @@
-# JobTrack
+<div align="center">
 
-A simple tracker for job applications. Keep every application in one place,
-see where each one stands, and don't forget to follow up.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+  <img src="docs/logo-light.svg" alt="JobTrack" height="48">
+</picture>
 
-![JobTrack: dashboard, table, board and status history](docs/demo.gif)
+<p><strong>Your job search, finally organized.</strong><br>
+Track every application in a table or on a board, never miss a follow-up,<br>
+and bring the spreadsheet you already have.</p>
+
+[![CI](https://github.com/otoalasania/jobtrack/actions/workflows/ci.yml/badge.svg)](https://github.com/otoalasania/jobtrack/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Postgres](https://img.shields.io/badge/Postgres-Neon-00e599?logo=postgresql&logoColor=white)
+
+<img src="docs/demo.gif" alt="JobTrack: dashboard, search, drag and drop board and status history" width="800">
+
+</div>
 
 ## Features
 
-- Try it without signing up: one click makes a demo account with sample jobs
-- Email and password accounts, with password reset by email
-- Table view (sortable, 25–100 rows per page) and a drag-and-drop board view
-- Add and edit applications in a side panel, with a status history for each one
-  and notes on every step (who you talked to, how it went)
-- Select rows to change their status, delete them or export them as CSV
-- Import from CSV, Excel or a paste from Google Sheets; AI cleans every row
-- AI autofill: paste a job posting and the form fills itself in (Gemini)
-- Dashboard with stats, applications per week, a funnel and upcoming follow-ups
-- Search across company, role, location, source and notes
-- Settings: change your name or password, download all your data (CSV or JSON),
-  delete your account
-- Dark mode, and a layout that works on phones
-- "Today" follows your own time zone, so follow-ups and dates don't jump a day
-- Rate limits on AI calls and demo accounts
-- REST API, see [docs/API.md](docs/API.md)
+**Track**
+- 🗂️ A fast, sortable table and a drag and drop board, over the same data
+- 📜 A status history for every job, with notes on each step (who you talked to, how it went)
+- 🔔 Follow-up dates, highlighted when they're close, in your own time zone
+- 🔎 Search across company, role, location, source and notes
+- ✅ Select rows to change their status, delete them or export them as CSV
 
-## Stack
+**Bring your data**
+- 📥 Import CSV, Excel or a paste from Google Sheets; AI cleans every row, links included
+- ✨ Paste a job posting and the form fills itself in (Gemini)
 
-Next.js 16 (App Router), TypeScript, Tailwind CSS, shadcn/ui, Drizzle ORM,
-Neon Postgres, Better Auth, Zod and the Vercel AI SDK.
+**Understand**
+- 📊 A dashboard with your weekly pace, a funnel from applied to offer, and what's coming up
+
+**Everything else**
+- 🎭 One-click demo account with sample data, no sign-up needed
+- 🔐 Email and password accounts, password reset, change password, delete account
+- 💾 Download all your data as CSV or JSON
+- 🌙 Dark mode, and a layout that works on phones
+- 🧰 A REST API, see [docs/API.md](docs/API.md)
+
+## How it works
+
+```mermaid
+flowchart LR
+  B[Browser] -->|pages| RSC[Server Components]
+  B -->|forms, drag and drop| SA[Server Actions]
+  B -->|JSON| API[REST API]
+  RSC & SA & API --> AUTH[Better Auth session]
+  AUTH --> DATA[Data layer<br/>every query scoped to the user]
+  DATA --> DB[(Neon Postgres<br/>Drizzle ORM)]
+  SA -->|import, autofill| AI[Gemini via AI SDK]
+```
+
+- **Pages are Server Components.** They read the session and query the database directly; only the interactive parts are client components.
+- **Every write is a Server Action** that checks the session and validates its input with Zod on the server, whatever the client sent.
+- **Every query filters by the signed-in user**, in one data layer (`src/lib/data`), so no screen can leak another user's rows.
+- **Status changes are recorded** in a `status_history` table in the same transaction, which powers the timeline and the funnel.
+- **AI calls and demo accounts are rate limited** with a counter in Postgres, since serverless functions share no memory.
+
+## Tech stack
+
+| | |
+| --- | --- |
+| Framework | [Next.js 16](https://nextjs.org) (App Router, Server Actions), React 19, TypeScript |
+| UI | [Tailwind CSS 4](https://tailwindcss.com), [shadcn/ui](https://ui.shadcn.com) on Base UI |
+| Data | [Neon](https://neon.tech) Postgres, [Drizzle ORM](https://orm.drizzle.team) |
+| Auth | [Better Auth](https://better-auth.com) |
+| Validation | [Zod](https://zod.dev), React Hook Form |
+| AI | [Vercel AI SDK](https://ai-sdk.dev) with Gemini |
+| Email | [Resend](https://resend.com) |
+| Tests | [Vitest](https://vitest.dev), [Playwright](https://playwright.dev), GitHub Actions |
 
 ## Getting started
 
-You need Node 20+, pnpm and a [Neon](https://neon.tech) database.
+You need Node 20+, [pnpm](https://pnpm.io) and a free [Neon](https://neon.tech) database.
 
 ```bash
+git clone https://github.com/otoalasania/jobtrack.git
+cd jobtrack
 pnpm install
-cp .env.example .env.local   # then fill in the values
+cp .env.example .env.local   # then fill in the values below
 pnpm db:migrate
 pnpm dev
 ```
 
-Open http://localhost:3000 and create an account.
+Open http://localhost:3000 and click **Try the demo**, or create an account.
 
-AI autofill is optional. Without `GOOGLE_GENERATIVE_AI_API_KEY` the rest of
-the app works as usual and the autofill button shows a short message instead.
-
-Password reset emails go through [Resend](https://resend.com). Set
-`RESEND_API_KEY` (and `EMAIL_FROM` once you have your own domain). Without a
-key, the reset link is printed in the terminal, which is enough for local dev.
+| Variable | Needed | What it's for |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | Neon connection string |
+| `BETTER_AUTH_SECRET` | yes | Random string that signs sessions (`openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | yes | Where the app runs, e.g. `http://localhost:3000` |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | no | AI import cleaning and autofill. Without it, everything else works |
+| `RESEND_API_KEY` | no | Password reset emails. Without it, the link is printed in the terminal |
+| `EMAIL_FROM` | no | Sender address once you have your own domain |
 
 ## Scripts
 
-| Command            | What it does                        |
-| ------------------ | ----------------------------------- |
-| `pnpm dev`         | Start the dev server                |
-| `pnpm build`       | Production build                    |
-| `pnpm lint`        | Run ESLint                          |
-| `pnpm typecheck`   | Check types (run `next typegen` first on a fresh clone) |
-| `pnpm test`        | Unit tests (Vitest)                 |
-| `pnpm test:e2e`    | Browser tests against a running `pnpm dev` (Playwright, uses Chrome) |
-| `pnpm db:generate` | Create a migration from the schema  |
-| `pnpm db:migrate`  | Apply migrations                    |
-| `pnpm db:studio`   | Open Drizzle Studio                 |
+| Command | What it does |
+| --- | --- |
+| `pnpm dev` | Start the dev server |
+| `pnpm build` | Production build |
+| `pnpm lint` | ESLint |
+| `pnpm typecheck` | Type check (run `pnpm exec next typegen` first on a fresh clone) |
+| `pnpm test` | Unit tests |
+| `pnpm test:e2e` | Browser tests against a running `pnpm dev` (uses your Chrome) |
+| `pnpm db:generate` | Create a migration from the schema |
+| `pnpm db:migrate` | Apply migrations |
+| `pnpm db:studio` | Browse the database in Drizzle Studio |
 
-Lint, type check and unit tests run on every push through GitHub Actions
-(`.github/workflows/ci.yml`).
+## Project structure
+
+```
+src/
+├── app/            routes: landing, (auth), (app) dashboard/applications/settings, api
+├── actions/        Server Actions: every write goes through here
+├── components/     shared UI (shadcn/ui in components/ui)
+├── db/             Drizzle schema
+└── lib/
+    ├── data/       database queries, all scoped to a user
+    ├── import/     CSV / Excel / paste parsing
+    ├── ai/         Gemini prompts for autofill and import cleaning
+    └── validations/  Zod schemas
+e2e/                Playwright tests
+drizzle/            SQL migrations
+```
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## License
+
+[MIT](LICENSE)
