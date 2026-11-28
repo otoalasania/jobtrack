@@ -32,6 +32,7 @@ export async function getStatusHistory(applicationId: string, userId: string) {
       id: statusHistory.id,
       status: statusHistory.status,
       changedAt: statusHistory.changedAt,
+      note: statusHistory.note,
     })
     .from(statusHistory)
     .innerJoin(applications, eq(statusHistory.applicationId, applications.id))
@@ -303,6 +304,7 @@ export async function exportUserData(userId: string) {
         applicationId: statusHistory.applicationId,
         status: statusHistory.status,
         changedAt: statusHistory.changedAt,
+        note: statusHistory.note,
       })
       .from(statusHistory)
       .innerJoin(applications, eq(statusHistory.applicationId, applications.id))
@@ -311,4 +313,24 @@ export async function exportUserData(userId: string) {
   ]);
 
   return { rows, history };
+}
+
+// A history entry belongs to an application, which belongs to a user, so ownership
+// is checked through the application. Postgres has no JOIN in UPDATE, hence the subquery.
+export async function updateOwnedHistoryNote(entryId: string, userId: string, note: string | null) {
+  const updated = await db
+    .update(statusHistory)
+    .set({ note })
+    .where(
+      and(
+        eq(statusHistory.id, entryId),
+        inArray(
+          statusHistory.applicationId,
+          db.select({ id: applications.id }).from(applications).where(eq(applications.userId, userId)),
+        ),
+      ),
+    )
+    .returning({ id: statusHistory.id });
+
+  return updated.length > 0;
 }

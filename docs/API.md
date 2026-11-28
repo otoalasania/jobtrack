@@ -12,7 +12,7 @@ Errors look like `{ "error": "..." }`. Validation errors (422) also include
 | ------ | ------------------------ | ----------------------------------- |
 | GET    | `/api/applications`      | List, 50 per page by default        |
 | POST   | `/api/applications`      | Create                              |
-| GET    | `/api/applications/:id`  | One application with status history |
+| GET    | `/api/applications/:id`  | One application with status history (each step has an optional `note`) |
 | PUT    | `/api/applications/:id`  | Replace an application              |
 | DELETE | `/api/applications/:id`  | Delete (204)                        |
 

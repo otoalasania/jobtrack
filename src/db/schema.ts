@@ -48,6 +48,8 @@ export const statusHistory = pgTable("status_history", {
     .references(() => applications.id, { onDelete: "cascade" }),
   status: applicationStatusEnum("status").notNull(),
   changedAt: timestamp("changed_at").defaultNow().notNull(),
+  // What happened at this step: who you talked to, what they asked, how it went.
+  note: text("note"),
 }, (t) => [index("status_history_application_id_idx").on(t.applicationId)]);
 
 

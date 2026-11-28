@@ -35,6 +35,7 @@ export async function GET(request: NextRequest) {
       history: (historyByApplication.get(row.id) ?? []).map((entry) => ({
         status: entry.status,
         changedAt: entry.changedAt,
+        note: entry.note,
       })),
     })),
   };

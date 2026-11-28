@@ -1,12 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { PencilIcon, PlusIcon } from "lucide-react";
+import { updateHistoryNote } from "@/actions/applications";
 import type { ApplicationStatus } from "@/lib/application-status";
 import { STATUS_LABELS } from "@/lib/application-status";
 import { formatDate } from "@/lib/format";
 import { StatusDot } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
-type HistoryEntry = { id: string; status: ApplicationStatus; changedAt: string };
+type HistoryEntry = { id: string; status: ApplicationStatus; changedAt: string; note: string | null };
 
 type State = { entries: HistoryEntry[] } | { error: true } | null;
 
@@ -58,11 +62,14 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
                 {/* The line joining one step to the next. */}
                 {!isLast && <span aria-hidden className="absolute top-3.5 bottom-0 left-[3px] w-px bg-border" />}
                 <StatusDot status={entry.status} className="mt-1.5" />
-                <div className="flex flex-1 items-baseline justify-between gap-3 text-sm">
-                  <span className={isLast ? "font-medium" : undefined}>{STATUS_LABELS[entry.status]}</span>
-                  <time dateTime={entry.changedAt} className="text-muted-foreground tabular-nums">
-                    {formatDate(new Date(entry.changedAt))}
-                  </time>
+                <div className="grid min-w-0 flex-1 gap-1">
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className={isLast ? "font-medium" : undefined}>{STATUS_LABELS[entry.status]}</span>
+                    <time dateTime={entry.changedAt} className="text-muted-foreground tabular-nums">
+                      {formatDate(new Date(entry.changedAt))}
+                    </time>
+                  </div>
+                  <HistoryNote key={entry.id} entryId={entry.id} initialNote={entry.note} />
                 </div>
               </li>
             );
@@ -70,5 +77,87 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
         </ol>
       )}
     </section>
+  );
+}
+
+// Notes for one step, like "Talked to Sam, the hiring manager. Asked about testing."
+function HistoryNote({ entryId, initialNote }: { entryId: string; initialNote: string | null }) {
+  const [note, setNote] = useState(initialNote);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function save() {
+    if (draft === null) return;
+    setError(null);
+    startTransition(async () => {
+      const result = await updateHistoryNote({ entryId, note: draft });
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      setNote(draft.trim() || null);
+      setDraft(null);
+    });
+  }
+
+  if (draft !== null) {
+    return (
+      <div className="grid gap-2">
+        <Textarea
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            // Cmd/Ctrl+Enter saves, Escape gives up, and neither reaches the form around us.
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+              event.preventDefault();
+              save();
+            }
+            if (event.key === "Escape") {
+              event.preventDefault();
+              event.stopPropagation();
+              setDraft(null);
+            }
+          }}
+          placeholder="Who you talked to, what they asked, how it went…"
+          aria-label="Note for this step"
+          rows={3}
+          maxLength={2000}
+          autoFocus
+          disabled={isPending}
+        />
+        {error && <p className="text-xs text-destructive">{error}</p>}
+        <div className="flex gap-2">
+          <Button type="button" size="sm" onClick={save} disabled={isPending}>
+            {isPending ? "Saving…" : "Save note"}
+          </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setDraft(null)} disabled={isPending}>
+            Cancel
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return note ? (
+    <div className="group flex items-start gap-1">
+      <p className="text-sm whitespace-pre-wrap text-muted-foreground">{note}</p>
+      <button
+        type="button"
+        onClick={() => setDraft(note)}
+        aria-label="Edit note"
+        className="shrink-0 rounded p-1 text-muted-foreground opacity-60 hover:text-foreground hover:opacity-100 focus-visible:opacity-100"
+      >
+        <PencilIcon className="size-3" />
+      </button>
+    </div>
+  ) : (
+    <button
+      type="button"
+      onClick={() => setDraft("")}
+      className="flex items-center gap-1 justify-self-start text-xs text-muted-foreground hover:text-foreground"
+    >
+      <PlusIcon className="size-3" /> Add note
+    </button>
   );
 }

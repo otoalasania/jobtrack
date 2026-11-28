@@ -13,6 +13,7 @@ import {
   updateOwnedApplicationStatus,
   updateOwnedApplicationsStatus,
   deleteOwnedApplications,
+  updateOwnedHistoryNote,
 } from "@/lib/data/applications";
 import { applicationSchema } from "@/lib/validations/application";
 
@@ -170,4 +171,32 @@ export async function bulkDelete(ids: unknown): Promise<BulkActionResult> {
     console.error("bulkDelete failed", error);
     return { error: "Could not delete the applications. Please try again." };
   }
+}
+
+const historyNoteSchema = z.object({
+  entryId: z.uuid(),
+  // An emptied note is removed rather than saved as "".
+  note: z
+    .string()
+    .trim()
+    .max(2000, "Keep the note under 2000 characters")
+    .transform((value) => value || null),
+});
+
+export async function updateHistoryNote(input: unknown): Promise<ApplicationActionResult> {
+  const session = await getSession();
+  if (!session) return NOT_SIGNED_IN;
+
+  const parsed = historyNoteSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+
+  try {
+    const found = await updateOwnedHistoryNote(parsed.data.entryId, session.user.id, parsed.data.note);
+    if (!found) return NOT_FOUND;
+  } catch (error) {
+    console.error("updateHistoryNote failed", error);
+    return { error: "Could not save the note. Please try again." };
+  }
+
+  return { ok: true };
 }
