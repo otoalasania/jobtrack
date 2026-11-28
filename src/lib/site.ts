@@ -7,3 +7,5 @@ export const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const siteName = "JobTrack";
 export const siteDescription =
   "A free job application tracker. Import your spreadsheet, track every application in a table or on a board, and never miss a follow-up.";
+
+export const githubUrl = "https://github.com/otoalasania/jobtrack";

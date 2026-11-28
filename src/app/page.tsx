@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import {
   BarChart3Icon,
   BellIcon,
-  BriefcaseIcon,
   CheckIcon,
   CheckSquareIcon,
   FileSpreadsheetIcon,
@@ -14,6 +13,9 @@ import {
 import { auth } from "@/lib/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoButton } from "@/components/demo-button";
+import { Logo } from "@/components/logo";
+import { GithubIcon } from "@/components/github-icon";
+import { githubUrl } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductPreview } from "./product-preview";
 import { DemoVideo } from "./demo-video";
@@ -68,10 +70,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className="flex flex-1 flex-col">
       <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
-        <span className="flex items-center gap-2 font-semibold">
-          <BriefcaseIcon className="size-5" /> JobTrack
-        </span>
+        <Logo />
         <nav className="flex items-center gap-1">
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="JobTrack on GitHub"
+            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
+          >
+            <GithubIcon className="size-4" />
+          </a>
           <ThemeToggle />
           <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
             Log in
@@ -187,10 +196,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
       <footer className="border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted-foreground">
-          <span className="flex items-center gap-2">
-            <BriefcaseIcon className="size-4" /> JobTrack
+          <Logo markClassName="size-5 rounded-md" className="text-foreground" />
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            Built with Next.js, Postgres and a bit of AI.
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
+              <GithubIcon className="size-4" /> Open source on GitHub
+            </a>
           </span>
-          <span>Built with Next.js, Postgres and a bit of AI.</span>
         </div>
       </footer>
     </div>
