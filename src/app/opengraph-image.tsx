@@ -31,18 +31,21 @@ export default function OpengraphImage() {
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 30, fontWeight: 600 }}>
           <div
             style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              background: "#0a0a0a",
-              color: "white",
+              width: 48,
+              height: 48,
+              borderRadius: 12,
+              background: "linear-gradient(135deg, #0ea5e9, #10b981)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: 26,
             }}
           >
-            J
+            {/* Same mark as components/logo.tsx */}
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="white">
+              <rect x="3.5" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="9.75" y="4" width="4.5" height="11" rx="1.5" opacity="0.85" />
+              <rect x="16" y="4" width="4.5" height="6" rx="1.5" opacity="0.7" />
+            </svg>
           </div>
           JobTrack
         </div>
