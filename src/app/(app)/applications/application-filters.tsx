@@ -67,7 +67,7 @@ export function ApplicationFilters({ showStatus = true }: { showStatus?: boolean
           type="search"
           value={query}
           onChange={(event) => handleSearch(event.target.value)}
-          placeholder="Search company or role"
+          placeholder="Search company, role, location, notes…"
           aria-label="Search applications"
           className="pl-8"
           maxLength={100}

@@ -44,6 +44,20 @@ function escapeLike(value: string) {
   return value.replace(/[\\%_]/g, "\\$&");
 }
 
+// One search box looks through everything you'd remember about a job.
+const searchColumns = [
+  applications.company,
+  applications.role,
+  applications.location,
+  applications.source,
+  applications.notes,
+];
+
+function searchCondition(query: string) {
+  const pattern = `%${escapeLike(query)}%`;
+  return or(...searchColumns.map((column) => ilike(column, pattern)));
+}
+
 const sortColumns: Record<SortColumn, AnyColumn> = {
   updated: applications.updatedAt,
   company: applications.company,
@@ -74,8 +88,7 @@ export async function listApplications(userId: string, filters: ApplicationFilte
     conditions.push(eq(applications.status, filters.status));
   }
   if (filters.q) {
-    const pattern = `%${escapeLike(filters.q)}%`;
-    conditions.push(or(ilike(applications.company, pattern), ilike(applications.role, pattern)));
+    conditions.push(searchCondition(filters.q));
   }
 
   const where = and(...conditions);
@@ -101,8 +114,7 @@ export const BOARD_LIMIT = 500;
 export async function listBoardApplications(userId: string, query?: string) {
   const conditions: (SQL | undefined)[] = [eq(applications.userId, userId)];
   if (query) {
-    const pattern = `%${escapeLike(query)}%`;
-    conditions.push(or(ilike(applications.company, pattern), ilike(applications.role, pattern)));
+    conditions.push(searchCondition(query));
   }
 
   return db

@@ -18,7 +18,7 @@ Errors look like `{ "error": "..." }`. Validation errors (422) also include
 
 ### List query params
 
-- `q` – search in company and role
+- `q` – search in company, role, location, source and notes
 - `status` – `saved`, `applied`, `interview`, `offer` or `rejected`
 - `page` – starts at 1
 - `size` – rows per page: `25`, `50` (default) or `100`
