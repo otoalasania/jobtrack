@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { BriefcaseIcon } from "lucide-react";
 import { cn } from "cn";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
   { href: "/dashboard", label: "Dashboard" },
@@ -41,6 +42,7 @@ export function AppHeader({ userName }: { userName: string }) {
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <span className="hidden text-sm text-muted-foreground md:inline">{userName}</span>
+          <ThemeToggle />
           <SignOutButton />
         </div>
       </div>

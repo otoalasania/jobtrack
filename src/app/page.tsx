@@ -14,6 +14,7 @@ import {
 import { auth } from "@/lib/auth";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoButton } from "@/components/demo-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductPreview } from "./product-preview";
 
 const features = [
@@ -70,6 +71,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <BriefcaseIcon className="size-5" /> JobTrack
         </span>
         <nav className="flex items-center gap-1">
+          <ThemeToggle />
           <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
             Log in
           </Link>
