@@ -2,6 +2,12 @@
   "name": "jobtrack",
   "version": "0.1.0",
   "private": true,
+  "description": "A job application tracker: table and board views, spreadsheet import, follow-ups and a dashboard.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/otoalasania/jobtrack.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
