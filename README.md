@@ -28,6 +28,11 @@ and bring the spreadsheet you already have.</p>
 
 </div>
 
+> **Built with AI.** An experiment in AI-driven development: I directed the work with
+> [Claude Code](https://claude.com/claude-code), acting as product owner and tech lead
+> (planning, reviewing every change, design feedback, testing), and the AI wrote the code.
+> More about the process on [my portfolio](https://www.otoalasania.com/work/jobtrack).
+
 ## Features
 
 **Track**
