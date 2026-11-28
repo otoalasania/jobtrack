@@ -11,6 +11,7 @@ function isRealDate(y: number, m: number, d: number) {
 }
 
 const shortDate = /^(\d{1,2})[./-](\d{1,2})\.?$/;
+const monthName = /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\b/i;
 
 // True for dates like 03/04/2026 or 03/04 that could be read either way round.
 export function isAmbiguousDate(value: string) {
@@ -80,7 +81,9 @@ export function parseDate(value: string, order: DayOrder): string | null {
   }
 
   // Written-out dates like "Nov 20, 2026", "20 November 2026" or "Nov 20".
-  if (/[a-z]/i.test(text)) {
+  // The browser's parser accepts almost anything ("next week" becomes Jan 1),
+  // so only try it when there's a month name in the text.
+  if (monthName.test(text)) {
     const hasYear = /\d{4}/.test(text);
     // Browsers read "Nov 20" as the year 2001, so parse it with a placeholder year instead.
     const parsed = new Date(hasYear ? text : `${text} 2000`);
