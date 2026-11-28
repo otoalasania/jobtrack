@@ -16,6 +16,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { DemoButton } from "@/components/demo-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductPreview } from "./product-preview";
+import { DemoVideo } from "./demo-video";
 
 const features = [
   {
@@ -140,6 +141,16 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-5xl px-6 pt-20">
+          <h2 className="text-center text-3xl font-semibold tracking-tight">See it in action</h2>
+          <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
+            Half a minute in the real app: the dashboard, search, the board and a note on an interview.
+          </p>
+          <div className="mt-10">
+            <DemoVideo />
           </div>
         </section>
 
