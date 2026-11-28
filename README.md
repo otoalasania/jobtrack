@@ -9,11 +9,20 @@
 Track every application in a table or on a board, never miss a follow-up,<br>
 and bring the spreadsheet you already have.</p>
 
+<p>
+  <a href="https://jobtrack-tau-rouge.vercel.app"><strong>Live demo →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://jobtrack-tau-rouge.vercel.app">Try it without signing up</a>
+  &nbsp;·&nbsp;
+  <a href="docs/API.md">REST API</a>
+</p>
+
 [![CI](https://github.com/otoalasania/jobtrack/actions/workflows/ci.yml/badge.svg)](https://github.com/otoalasania/jobtrack/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black.svg)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black?logo=next.js)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres-Neon-00e599?logo=postgresql&logoColor=white)
+[![Vercel](https://img.shields.io/badge/deployed_on-Vercel-black?logo=vercel)](https://jobtrack-tau-rouge.vercel.app)
 
 <img src="docs/demo.gif" alt="JobTrack: dashboard, search, drag and drop board and status history" width="800">
 
