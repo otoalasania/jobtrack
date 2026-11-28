@@ -1,13 +1,5 @@
-// Runs in <head> before the page paints, so a dark-mode user never sees a white flash.
-// Your own choice (saved by the toggle) wins; otherwise the system setting decides.
+// Runs in <head> before the page paints, so someone who picked dark never sees a white flash.
+// The site is light by default; it only turns dark after you choose it with the toggle.
 export const THEME_STORAGE_KEY = "theme";
 
-export const themeScript = `(() => {
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  const apply = () => {
-    const saved = localStorage.getItem("${THEME_STORAGE_KEY}");
-    document.documentElement.classList.toggle("dark", saved ? saved === "dark" : media.matches);
-  };
-  apply();
-  media.addEventListener("change", apply);
-})();`;
+export const themeScript = `document.documentElement.classList.toggle("dark", localStorage.getItem("${THEME_STORAGE_KEY}") === "dark");`;
