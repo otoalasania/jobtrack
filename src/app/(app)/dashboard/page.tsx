@@ -51,10 +51,11 @@ export default async function DashboardPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-6">
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        // grid-cols-1 lets the column shrink below the chart's width on small phones.
+        <div className="grid grid-cols-1 gap-6">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {stats.map((stat) => (
-              <div key={stat.label} className="rounded-xl border p-4">
+              <div key={stat.label} className="min-w-0 rounded-xl border p-4 break-words">
                 <p className="text-sm text-muted-foreground">{stat.label}</p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">{stat.value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{stat.hint}</p>
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
             ))}
           </div>
 
-          <div className="grid gap-6 md:grid-cols-[3fr_2fr]">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <WeeklyChart weeks={data.weeks} />
             <FunnelChart funnel={data.funnel} />
           </div>
@@ -96,7 +97,7 @@ export default async function DashboardPage() {
             </ul>
           </section>
 
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             <section className="rounded-xl border p-5">
               <h2 className="mb-4 font-semibold">Upcoming follow-ups</h2>
               {data.followUps.length === 0 ? (
@@ -124,7 +125,11 @@ export default async function DashboardPage() {
               <h2 className="mb-4 font-semibold">Recent activity</h2>
               <ul className="grid gap-3">
                 {data.recentActivity.map((entry) => (
-                  <li key={entry.id} className="flex items-center justify-between gap-4 text-sm">
+                  // On a phone the date goes under the line instead of squeezing it.
+                  <li
+                    key={entry.id}
+                    className="flex flex-col gap-0.5 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+                  >
                     <p className="min-w-0 truncate">
                       <Link href={`/applications?edit=${entry.applicationId}`} className="font-medium hover:underline">
                         {entry.company}

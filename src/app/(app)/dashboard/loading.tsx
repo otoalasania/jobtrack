@@ -4,7 +4,7 @@ export default function DashboardLoading() {
   return (
     <main className="mx-auto w-full max-w-6xl p-6">
       <Skeleton className="mb-6 h-8 w-48" />
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
         {Array.from({ length: 4 }, (_, i) => (
           <Skeleton key={i} className="h-[86px] rounded-xl" />
         ))}

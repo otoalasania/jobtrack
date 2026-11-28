@@ -56,7 +56,9 @@ export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
         </p>
       )}
       <p className="mb-3 text-sm text-muted-foreground">
-        Drag a card to another column to change its status. Click it to edit.
+        {/* Dragging needs a mouse; on touch screens the card opens and you pick the status there. */}
+        <span className="pointer-coarse:hidden">Drag a card to another column to change its status. Click it to edit.</span>
+        <span className="hidden pointer-coarse:inline">Tap a card to edit it or change its status.</span>
       </p>
 
       <div className="-mx-6 overflow-x-auto px-6 pb-4">

@@ -61,13 +61,20 @@ export function WeeklyChart({ weeks }: { weeks: Week[] }) {
         </div>
       </div>
 
-      {/* Every other week labeled, so the dates never crowd each other. */}
+      {/* Every other week labeled (every fourth on a phone), so the dates never crowd each other. */}
       <ol className="mt-2 ml-7 flex gap-1.5 text-xs text-muted-foreground">
-        {weeks.map((week, index) => (
-          <li key={week.start.toISOString()} className="flex-1 text-center whitespace-nowrap">
-            {(weeks.length - 1 - index) % 2 === 0 ? shortDate.format(week.start) : ""}
-          </li>
-        ))}
+        {weeks.map((week, index) => {
+          const fromEnd = weeks.length - 1 - index;
+          return (
+            <li key={week.start.toISOString()} className="flex flex-1 justify-center whitespace-nowrap">
+              {fromEnd % 2 === 0 && (
+                <span className={fromEnd % 4 === 0 ? undefined : "hidden sm:inline"}>
+                  {shortDate.format(week.start)}
+                </span>
+              )}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
