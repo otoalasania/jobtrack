@@ -16,6 +16,7 @@ import {
   updateOwnedHistoryNote,
 } from "@/lib/data/applications";
 import { applicationSchema } from "@/lib/validations/application";
+import { userToday } from "@/lib/user-today";
 
 export type ApplicationActionResult = {
   ok?: boolean;
@@ -104,7 +105,7 @@ export async function updateApplicationStatus(
   if (!parsed.success) return { error: "Unknown status." };
 
   try {
-    const found = await updateOwnedApplicationStatus(id, session.user.id, parsed.data);
+    const found = await updateOwnedApplicationStatus(id, session.user.id, parsed.data, await userToday());
     if (!found) return NOT_FOUND;
   } catch (error) {
     console.error("updateApplicationStatus failed", error);
@@ -147,7 +148,12 @@ export async function bulkUpdateStatus(ids: unknown, status: unknown): Promise<B
   if (!parsedIds.success || !parsedStatus.success) return { error: "Invalid selection." };
 
   try {
-    const count = await updateOwnedApplicationsStatus(parsedIds.data, session.user.id, parsedStatus.data);
+    const count = await updateOwnedApplicationsStatus(
+      parsedIds.data,
+      session.user.id,
+      parsedStatus.data,
+      await userToday(),
+    );
     revalidateApplications();
     return { count };
   } catch (error) {

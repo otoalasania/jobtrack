@@ -6,6 +6,7 @@ import { updateApplicationStatus } from "@/actions/applications";
 import type { ApplicationStatus } from "@/lib/application-status";
 import { formatDate } from "@/lib/format";
 import { followUpState } from "@/lib/follow-up";
+import { useToday } from "@/components/today-context";
 import { StatusSelect } from "@/components/status-select";
 import { Checkbox } from "@/components/ui/checkbox";
 
@@ -31,7 +32,8 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
     });
   }
 
-  const followUp = followUpState(application.followUpAt);
+  const today = useToday();
+  const followUp = followUpState(application.followUpAt, today);
 
   return (
     <tr

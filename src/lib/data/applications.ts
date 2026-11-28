@@ -212,16 +212,12 @@ export async function updateOwnedApplication(id: string, userId: string, data: A
   return true;
 }
 
-// Dates are stored as midnight UTC, like the date picker in the form saves them.
-function todayUtc() {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-}
-
+// `today` is the user's local day (lib/today.ts), used when a job moves to "Applied".
 export async function updateOwnedApplicationStatus(
   id: string,
   userId: string,
   status: ApplicationStatus,
+  today: Date,
 ) {
   const owned = and(eq(applications.id, id), eq(applications.userId, userId));
 
@@ -234,7 +230,7 @@ export async function updateOwnedApplicationStatus(
   if (current.status === status) return true;
 
   // Moving a saved job to "Applied" means you sent it today, same as in the form.
-  const appliedAt = status === "applied" && !current.appliedAt ? todayUtc() : undefined;
+  const appliedAt = status === "applied" && !current.appliedAt ? today : undefined;
 
   await db.batch([
     db.update(applications).set({ status, appliedAt }).where(owned),
@@ -258,6 +254,7 @@ export async function updateOwnedApplicationsStatus(
   ids: string[],
   userId: string,
   status: ApplicationStatus,
+  today: Date,
 ) {
   const owned = and(inArray(applications.id, ids), eq(applications.userId, userId));
 
@@ -275,7 +272,7 @@ export async function updateOwnedApplicationsStatus(
       .set({
         status,
         // Same rule as a single status change: jobs moved to "Applied" without a date get today.
-        ...(status === "applied" && { appliedAt: sql`coalesce(${applications.appliedAt}, ${todayUtc().toISOString()}::timestamp)` }),
+        ...(status === "applied" && { appliedAt: sql`coalesce(${applications.appliedAt}, ${today.toISOString()}::timestamp)` }),
       })
       .where(and(inArray(applications.id, changingIds), eq(applications.userId, userId))),
     db.insert(statusHistory).values(changingIds.map((applicationId) => ({ applicationId, status }))),

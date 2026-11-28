@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getDashboardData } from "@/lib/data/dashboard";
+import { userToday } from "@/lib/user-today";
 import { APPLICATION_STATUSES, STATUS_COLORS, STATUS_LABELS } from "@/lib/application-status";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { StatusDot } from "@/components/status-badge";
@@ -16,7 +17,7 @@ export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) redirect("/login");
 
-  const data = await getDashboardData(session.user.id);
+  const data = await getDashboardData(session.user.id, await userToday());
   const firstName = session.user.name.split(" ")[0];
 
   const stats = [

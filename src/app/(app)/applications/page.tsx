@@ -7,6 +7,7 @@ import {
   listBoardApplications,
 } from "@/lib/data/applications";
 import { filtersToParams, parseApplicationFilters } from "@/lib/validations/application-filters";
+import { userToday } from "@/lib/user-today";
 import { ApplicationsBoard } from "./applications-board";
 
 export const metadata = { title: "Applications" };
@@ -52,6 +53,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
         pageCount={pageCount}
         filters={filters}
         initialPanel={initialPanel}
+        today={await userToday()}
       />
     </main>
   );

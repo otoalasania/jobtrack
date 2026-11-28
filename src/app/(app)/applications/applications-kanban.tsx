@@ -13,6 +13,7 @@ import {
 } from "@/lib/application-status";
 import { formatDate } from "@/lib/format";
 import { followUpState } from "@/lib/follow-up";
+import { useToday } from "@/components/today-context";
 import { StatusDot } from "@/components/status-badge";
 
 type Move = { id: string; status: ApplicationStatus };
@@ -129,7 +130,8 @@ type KanbanCardProps = {
 };
 
 function KanbanCard({ application, dragging, onDragStart, onDragEnd, onOpen }: KanbanCardProps) {
-  const followUp = followUpState(application.followUpAt);
+  const today = useToday();
+  const followUp = followUpState(application.followUpAt, today);
   const meta = [application.source, formatDate(application.appliedAt)].filter(Boolean).join(" · ");
 
   return (

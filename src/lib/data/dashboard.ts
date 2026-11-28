@@ -3,12 +3,6 @@ import { db } from "@/db";
 import { applications, statusHistory } from "@/db/schema";
 import { APPLICATION_STATUSES, type ApplicationStatus } from "@/lib/application-status";
 
-function startOfToday() {
-  const today = new Date();
-  // Follow-up dates are stored as UTC midnight, so compare against UTC midnight too.
-  return new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-}
-
 export const CHART_WEEKS = 12;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -28,10 +22,11 @@ function everReached(statuses: string[]) {
   ))`;
 }
 
-export async function getDashboardData(userId: string) {
+// `today` is the user's local day as UTC midnight (lib/today.ts), the same form as stored dates.
+export async function getDashboardData(userId: string, today: Date) {
   const owned = eq(applications.userId, userId);
 
-  const firstWeek = new Date(startOfWeek(new Date()) - (CHART_WEEKS - 1) * WEEK_MS);
+  const firstWeek = new Date(startOfWeek(today) - (CHART_WEEKS - 1) * WEEK_MS);
 
   const [statusRows, followUps, recentActivity, weekRows, [funnel]] = await Promise.all([
     db
@@ -48,7 +43,7 @@ export async function getDashboardData(userId: string) {
         followUpAt: applications.followUpAt,
       })
       .from(applications)
-      .where(and(owned, isNotNull(applications.followUpAt), gte(applications.followUpAt, startOfToday())))
+      .where(and(owned, isNotNull(applications.followUpAt), gte(applications.followUpAt, today)))
       .orderBy(asc(applications.followUpAt))
       .limit(5),
 

@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
 import { themeScript } from "@/lib/theme-script";
+import { timeZoneScript } from "@/lib/today";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -37,6 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Script id="theme" strategy="beforeInteractive">
           {themeScript}
+        </Script>
+        <Script id="time-zone" strategy="beforeInteractive">
+          {timeZoneScript}
         </Script>
         {children}
         {/* Page views on Vercel, without cookies. Does nothing locally. */}

@@ -15,6 +15,7 @@ import { toFormValues } from "@/lib/application-form-values";
 import { ApplicationForm } from "@/components/application-form";
 import { DeleteApplicationButton } from "@/components/delete-application-button";
 import { StatusHistory } from "@/components/status-history";
+import { TodayProvider } from "@/components/today-context";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationFilters } from "./application-filters";
@@ -33,6 +34,8 @@ type ApplicationsBoardProps = {
   filters: Filters;
   // Set when the page was opened with ?new=1 or ?edit=<id>, e.g. from the dashboard.
   initialPanel: Panel | null;
+  // The user's local day, for follow-up highlights.
+  today: Date;
 };
 
 export function ApplicationsBoard({
@@ -41,6 +44,7 @@ export function ApplicationsBoard({
   pageCount,
   filters,
   initialPanel,
+  today,
 }: ApplicationsBoardProps) {
   const isBoard = filters.view === "board";
   // The board has a column per status, so the status filter only applies to the table.
@@ -89,7 +93,7 @@ export function ApplicationsBoard({
   }
 
   return (
-    <>
+    <TodayProvider value={today}>
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Applications</h1>
@@ -206,7 +210,7 @@ export function ApplicationsBoard({
           )}
         </SheetContent>
       </Sheet>
-    </>
+    </TodayProvider>
   );
 }
 
