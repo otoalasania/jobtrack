@@ -9,7 +9,7 @@ import { applicationSchema } from "@/lib/validations/application";
 import { CLEAN_BATCH_SIZE, MAX_IMPORT_CHUNK } from "@/lib/import/columns";
 import { isAiConfigured } from "@/lib/ai/model";
 import { cleanRows, type CleanedRow } from "@/lib/ai/clean-rows";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { AiLimitError, requireUserAiLimit } from "@/lib/rate-limit";
 
 const chunkSchema = z.array(applicationSchema).min(1).max(MAX_IMPORT_CHUNK);
 
@@ -53,13 +53,11 @@ export async function cleanImportRows(input: unknown): Promise<CleanResult> {
   const parsed = cleanInputSchema.safeParse(input);
   if (!parsed.success) return { error: "That sheet is too big for AI cleaning." };
 
-  if (!(await checkRateLimit("cleanImport", session.user.id))) {
-    return { error: "AI has read a lot of rows for you this hour.", rateLimited: true };
-  }
-
   try {
+    await requireUserAiLimit("cleanImport", session.user);
     return { rows: await cleanRows(parsed.data.headers, parsed.data.rows) };
   } catch (error) {
+    if (error instanceof AiLimitError) return { error: error.message, rateLimited: true };
     console.error("cleanImportRows failed", error);
     return { error: "AI couldn't read these rows." };
   }

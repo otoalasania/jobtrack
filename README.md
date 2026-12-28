@@ -109,6 +109,7 @@ Open http://localhost:3000 and click **Try the demo**, or create an account.
 | `BETTER_AUTH_SECRET` | yes | Random string that signs sessions (`openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | yes | Where the app runs, e.g. `http://localhost:3000` |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | no | AI import cleaning and autofill. Without it, everything else works |
+| `AI_DAILY_LIMIT` | no | Most AI requests per day for the whole app, retries included. Default 200, `0` turns AI off |
 | `RESEND_API_KEY` | no | Password reset emails. Without it, the link is printed in the terminal |
 | `EMAIL_FROM` | no | Sender address once you have your own domain |
 

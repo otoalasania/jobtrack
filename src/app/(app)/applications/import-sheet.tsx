@@ -152,17 +152,17 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     const results = new Map<number, CleanedRow>();
     let done = 0;
     let notSetUp = false;
-    let rateLimited = false;
+    let limitMessage: string | null = null;
 
     // A few batches at a time: faster than one by one, gentler than all at once.
     let next = 0;
     async function worker() {
-      while (next < batches.length && !notSetUp && !rateLimited) {
+      while (next < batches.length && !notSetUp && !limitMessage) {
         const batch = batches[next++];
         const response = await cleanImportRows({ headers: headers.map((h) => h.slice(0, 200)), rows: batch });
         if (request !== aiRequest.current) return;
         if (response.error?.includes("isn't set up")) notSetUp = true;
-        if (response.rateLimited) rateLimited = true;
+        if (response.rateLimited) limitMessage = response.error ?? null;
         response.rows?.forEach((row) => results.set(row.row, row));
         done += batch.length;
         setCleaning({ done, total: rows.length });
@@ -177,8 +177,8 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       setAiNote(
         notSetUp
           ? "AI isn't set up, so match the columns yourself."
-          : rateLimited
-            ? "AI has read a lot of rows for you this hour, so match the columns yourself."
+          : limitMessage
+            ? `${limitMessage} You can still match the columns yourself.`
             : "AI couldn't read your sheet, so match the columns yourself.",
       );
       return;
@@ -186,7 +186,8 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
 
     const missed = rows.length - results.size;
     if (missed > 0) {
-      setAiNote(`AI couldn't read ${missed} ${missed === 1 ? "row" : "rows"}; those were matched by column names.`);
+      const missedNote = `AI didn't read ${missed} ${missed === 1 ? "row" : "rows"}; those were matched by column names.`;
+      setAiNote(limitMessage ? `${limitMessage} ${missedNote}` : missedNote);
     }
     // One day order for the whole sheet, worked out from every date the AI found.
     const dateTexts = [...results.values()].flatMap((row) =>
