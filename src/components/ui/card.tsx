@@ -34,7 +34,6 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-// The window's title bar.
 function CardTitle(props: React.ComponentProps<"div">) {
   return <TitleBar {...props} />
 }

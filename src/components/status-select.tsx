@@ -16,7 +16,6 @@ const items = APPLICATION_STATUSES.map((value) => ({ value, label: STATUS_LABELS
 type StatusSelectProps = {
   value: ApplicationStatus;
   onChange: (status: ApplicationStatus) => void;
-  // "pill" looks like a status badge, for use inside the list.
   variant?: "field" | "pill";
   id?: string;
   disabled?: boolean;
@@ -38,13 +37,12 @@ export function StatusSelect({ value, onChange, variant = "field", id, disabled,
         className={cn(
           variant === "field" && "w-full",
           variant === "pill" &&
-            `w-28 gap-1 border-status-foreground pr-1 pl-2 text-xs font-bold data-[size=default]:h-8 ${STATUS_COLORS[value].badge}`,
+            `w-28 gap-1 border-status-foreground pr-1 pl-2 text-xs font-semibold data-[size=default]:h-8 ${STATUS_COLORS[value].badge}`,
         )}
       >
         <SelectValue>
           {(status: ApplicationStatus) => (
             <span className="flex items-center gap-2">
-              {/* The pill itself has the status color, so it needs no square. */}
               {variant === "field" && <StatusDot status={status} />}
               {STATUS_LABELS[status]}
             </span>
@@ -52,7 +50,6 @@ export function StatusSelect({ value, onChange, variant = "field", id, disabled,
         </SelectValue>
       </SelectTrigger>
       <SelectContent
-        // The pill is small, so let its menu be wider and open below it instead of over it.
         alignItemWithTrigger={variant === "field"}
         align="end"
         className={cn(variant === "pill" && "w-auto min-w-40")}

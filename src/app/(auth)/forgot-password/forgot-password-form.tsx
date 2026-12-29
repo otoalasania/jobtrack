@@ -41,7 +41,6 @@ export function ForgotPasswordForm() {
       setServerError(error.message ?? "Something went wrong");
       return;
     }
-    // Same screen whether the account exists or not, so nobody can probe for emails.
     setSentTo(values.email);
   }
 
@@ -52,12 +51,12 @@ export function ForgotPasswordForm() {
           <CardTitle>Check your email</CardTitle>
           <MailCheckIcon className="mx-5 size-6" />
           <CardDescription>
-            If an account exists for <span className="text-foreground">{sentTo}</span>, we sent a
+            If an account exists for <span className="font-semibold text-card-foreground">{sentTo}</span>, we sent a
             link to reset your password. It works for 1 hour.
           </CardDescription>
         </CardHeader>
         <CardFooter>
-          <Link href="/login" className="text-sm underline underline-offset-4">
+          <Link href="/login" className="text-sm inline-flex items-center text-link underline underline-offset-4 hover:no-underline touch:min-h-11">
             Back to log in
           </Link>
         </CardFooter>
@@ -92,7 +91,7 @@ export function ForgotPasswordForm() {
           <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? "Sending…" : "Send reset link"}
           </Button>
-          <Link href="/login" className="text-sm text-muted-foreground underline underline-offset-4">
+          <Link href="/login" className="text-sm inline-flex items-center text-link underline underline-offset-4 hover:no-underline touch:min-h-11">
             Back to log in
           </Link>
         </CardFooter>

@@ -1,10 +1,9 @@
 import { ImageResponse } from "next/og";
-import { MARK_COLORS, MARK_SHAPES } from "@/components/logo";
+import { ICON_SHAPES, LETTER_PATH, LOGO_COLORS } from "@/components/logo";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
 
-// The home screen icon on iPhones, same mark as the favicon.
 export default function AppleIcon() {
   return new ImageResponse(
     (
@@ -19,9 +18,10 @@ export default function AppleIcon() {
         }}
       >
         <svg width="128" height="128" viewBox="0 0 32 32">
-          {MARK_SHAPES.map(({ color, ...rect }, index) => (
-            <rect key={index} {...rect} fill={MARK_COLORS[color]} />
+          {ICON_SHAPES.map(({ color, ...rect }, index) => (
+            <rect key={index} {...rect} fill={LOGO_COLORS[color]} />
           ))}
+          <path d={LETTER_PATH} fill="#000000" />
         </svg>
       </div>
     ),

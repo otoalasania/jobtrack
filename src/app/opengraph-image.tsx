@@ -1,11 +1,12 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { MARK_COLORS, MARK_SHAPES, WORD_PATH } from "@/components/logo";
+import { LOGO_COLORS, LOGO_SHAPES, WORD_PATH } from "@/components/logo";
 
 export const alt = "JobTrack: your job search, finally organized";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// This image can't read CSS variables, so these repeat the light theme from globals.css.
 const colors = {
   page: "#b5a4f2",
   titleBar: "#43269a",
@@ -22,8 +23,9 @@ const columns = [
   { label: "Offer", color: "#7fe0c4", cards: ["Quartzline"] },
 ];
 
-// The picture people see when the link is shared on LinkedIn, Slack, WhatsApp…
-export default function OpengraphImage() {
+export default async function OpengraphImage() {
+  const plexMono = await readFile(join(process.cwd(), "assets/IBMPlexMono-Bold.ttf"));
+
   return new ImageResponse(
     (
       <div
@@ -32,27 +34,26 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          padding: "52px 72px 0",
+          padding: "44px 72px 0",
           background: colors.page,
-          fontFamily: "sans-serif",
+          fontFamily: "IBM Plex Mono",
+          fontWeight: 700,
           color: colors.ink,
         }}
       >
-        {/* The same logo as the site header. */}
-        <svg width="330" height="60" viewBox="0 0 176 32">
-          {MARK_SHAPES.map(({ color, ...rect }, index) => (
-            <rect key={index} {...rect} fill={MARK_COLORS[color]} />
+        <svg width="246" height="74" viewBox="0 0 123 37">
+          {LOGO_SHAPES.map(({ color, ...rect }, index) => (
+            <rect key={index} {...rect} fill={LOGO_COLORS[color]} />
           ))}
           <path d={WORD_PATH} fill={colors.ink} />
         </svg>
-        <div style={{ marginTop: 30, fontSize: 66, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
+        <div style={{ marginTop: 26, fontSize: 50, letterSpacing: -1, lineHeight: 1.05 }}>
           Your job search, finally organized.
         </div>
-        <div style={{ marginTop: 16, fontSize: 28 }}>
+        <div style={{ marginTop: 16, fontSize: 26 }}>
           Table or board · Spreadsheet import · Follow-up reminders
         </div>
 
-        {/* A slice of the board peeking up from the bottom edge. */}
         <div
           style={{
             marginTop: 38,
@@ -73,7 +74,6 @@ export default function OpengraphImage() {
               background: colors.titleBar,
               color: colors.window,
               fontSize: 24,
-              fontWeight: 700,
             }}
           >
             Applications
@@ -98,7 +98,6 @@ export default function OpengraphImage() {
                     borderBottom: border,
                     background: column.color,
                     fontSize: 20,
-                    fontWeight: 700,
                   }}
                 >
                   {column.label}
@@ -117,6 +116,6 @@ export default function OpengraphImage() {
         </div>
       </div>
     ),
-    size,
+    { ...size, fonts: [{ name: "IBM Plex Mono", data: plexMono, weight: 700 }] },
   );
 }

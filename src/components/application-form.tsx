@@ -20,7 +20,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-// Shown as you type in Source; anything else can still be typed in.
 const SOURCE_SUGGESTIONS = [
   "LinkedIn",
   "Indeed",
@@ -31,7 +30,6 @@ const SOURCE_SUGGESTIONS = [
   "Job fair",
 ];
 
-// Fields hidden under "More details" until you need them.
 const extraFields = ["location", "salaryMin", "salaryMax", "appliedAt", "followUpAt", "notes"] as const;
 
 type ApplicationFormProps = {
@@ -41,9 +39,7 @@ type ApplicationFormProps = {
   showAutofill?: boolean;
   onSuccess?: () => void;
   onCancel?: () => void;
-  // Extra buttons on the left of the footer, e.g. delete.
   footerStart?: React.ReactNode;
-  // Shown under the fields, inside the scrolling area, e.g. the status history.
   afterFields?: React.ReactNode;
 };
 
@@ -75,7 +71,6 @@ export function ApplicationForm({
     defaultValues,
   });
 
-  // An error in a hidden field would be invisible, so open the section.
   const extraHasError = extraFields.some((field) => errors[field]);
   const moreOpen = showMore || extraHasError;
 
@@ -95,7 +90,6 @@ export function ApplicationForm({
   }
 
   function handleAutofill(data: ExtractedApplication) {
-    // Only touch fields the AI actually found, so it never wipes what you typed.
     for (const [field, value] of Object.entries(data)) {
       if (value === null || value === "") continue;
       setValue(field as keyof ApplicationFormInput, value, { shouldDirty: true, shouldValidate: true });
@@ -136,7 +130,6 @@ export function ApplicationForm({
                 onBlur={field.onBlur}
                 onChange={(status) => {
                   field.onChange(status);
-                  // Moving to "Applied" usually means today, so save a click.
                   if (status === "applied" && !getValues("appliedAt")) {
                     setValue("appliedAt", todayInputValue());
                   }
@@ -174,14 +167,13 @@ export function ApplicationForm({
             type="button"
             onClick={() => setShowMore(!moreOpen)}
             aria-expanded={moreOpen}
-            className="flex min-h-11 w-full flex-wrap items-center gap-x-2 border bg-secondary px-3 py-1.5 text-left text-sm font-bold text-secondary-foreground hover:bg-row-hover"
+            className="flex min-h-11 w-full flex-wrap items-center gap-x-2 border bg-secondary px-3 py-1.5 text-left text-sm font-semibold text-secondary-foreground hover:bg-row-hover"
           >
             <ChevronRightIcon className={`size-4 transition-transform ${moreOpen ? "rotate-90" : ""}`} />
             More details
-            <span className="font-normal">(location, salary, dates, notes)</span>
+            <span className="font-medium">(location, salary, dates, notes)</span>
           </button>
 
-          {/* Kept mounted when closed so the values stay registered with the form. */}
           <div hidden={!moreOpen} className="grid gap-5">
             <FormField
               id="location"

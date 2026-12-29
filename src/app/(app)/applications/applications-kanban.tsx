@@ -24,7 +24,6 @@ type ApplicationsKanbanProps = {
 };
 
 export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
-  // Cards jump to the new column right away and roll back if saving fails.
   const [optimisticRows, moveCard] = useOptimistic(rows, (current, move: Move) =>
     current.map((row) => (row.id === move.id ? { ...row, status: move.status } : row)),
   );
@@ -56,7 +55,6 @@ export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
         </p>
       )}
       <p className="mt-6 mb-3 text-sm">
-        {/* Dragging needs a mouse; on touch screens the card opens and you pick the status there. */}
         <span className="pointer-coarse:hidden">Drag a card to another column to change its status. Click it to edit.</span>
         <span className="hidden pointer-coarse:inline">Tap a card to edit it or change its status.</span>
       </p>
@@ -75,7 +73,6 @@ export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
                   if (overColumn !== status) setOverColumn(status);
                 }}
                 onDragLeave={(event) => {
-                  // Leaving into a card inside the column still counts as "over".
                   if (!event.currentTarget.contains(event.relatedTarget as Node)) setOverColumn(null);
                 }}
                 onDrop={(event) => {
@@ -83,16 +80,16 @@ export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
                   drop(status);
                 }}
                 className={cn(
-                  "flex min-h-64 min-w-0 flex-col border text-card-foreground shadow-window",
+                  "flex min-h-64 min-w-0 flex-col border text-card-foreground shadow-button",
                   overColumn === status ? "bg-row-hover" : "bg-card",
                 )}
               >
                 <header
-                  className={cn("flex min-h-11 items-center gap-2 border-b px-3", STATUS_COLORS[status].badge)}
+                  className={cn("flex min-h-11 items-center gap-2 border-b px-3.5", STATUS_COLORS[status].badge)}
                   title={STATUS_HINTS[status]}
                 >
                   <h2 className="text-lg">{STATUS_LABELS[status]}</h2>
-                  <span className="ml-auto text-sm font-bold tabular-nums">{cards.length}</span>
+                  <span className="ml-auto text-sm font-semibold tabular-nums">{cards.length}</span>
                 </header>
 
                 <ul className="grid grid-cols-1">
@@ -136,10 +133,10 @@ type KanbanCardProps = {
 function KanbanCard({ application, dragging, onDragStart, onDragEnd, onOpen }: KanbanCardProps) {
   const today = useToday();
   const followUp = followUpState(application.followUpAt, today);
-  const meta = [application.source, formatDate(application.appliedAt)].filter(Boolean).join(" · ");
+  const soon = followUp === "soon";
+  const applied = formatDate(application.appliedAt);
 
   return (
-    // The card itself is the button: Chrome won't start a drag from a <button> inside it.
     <li
       draggable
       role="button"
@@ -153,24 +150,29 @@ function KanbanCard({ application, dragging, onDragStart, onDragEnd, onOpen }: K
       }}
       onDragStart={(event) => {
         event.dataTransfer.effectAllowed = "move";
-        // Firefox won't start a drag without some data set.
         event.dataTransfer.setData("text/plain", application.id);
         onDragStart();
       }}
       onDragEnd={onDragEnd}
       className={cn(
-        "grid cursor-grab gap-0.5 border-b p-3 select-none hover:bg-row-hover focus-visible:-outline-offset-3 active:cursor-grabbing",
+        "flex h-32 cursor-grab flex-col border-b p-3.5 select-none hover:bg-row-hover focus-visible:-outline-offset-3 active:cursor-grabbing",
         dragging && "opacity-40",
       )}
     >
-      <span className="truncate text-sm font-bold text-link underline underline-offset-4">{application.company}</span>
-      <span className="truncate text-sm text-muted-foreground">{application.role}</span>
-      {meta && <span className="mt-1.5 truncate text-xs text-muted-foreground">{meta}</span>}
-      {followUp === "soon" && (
-        <span className="mt-2">
-          <FollowUpChip soon className="px-1.5 text-[0.75rem] whitespace-nowrap">Follow up {formatDate(application.followUpAt)}</FollowUpChip>
-        </span>
-      )}
+      <span className="truncate text-sm font-semibold text-link underline underline-offset-4">{application.company}</span>
+      <span className="mt-1 truncate text-sm">{application.role}</span>
+      <span className="mt-1 truncate text-xs text-muted-foreground">
+        {soon ? [application.source, applied].filter(Boolean).join(" · ") : application.source}
+      </span>
+      <span className="mt-auto flex h-7 items-center text-xs text-muted-foreground">
+        {soon ? (
+          <FollowUpChip soon className="px-1.5 text-[0.75rem]">
+            Follow up {formatDate(application.followUpAt)}
+          </FollowUpChip>
+        ) : (
+          applied
+        )}
+      </span>
     </li>
   );
 }

@@ -33,9 +33,7 @@ type ApplicationsBoardProps = {
   total: number;
   pageCount: number;
   filters: Filters;
-  // Set when the page was opened with ?new=1 or ?edit=<id>, e.g. from the dashboard.
   initialPanel: Panel | null;
-  // The user's local day, for follow-up highlights.
   today: Date;
 };
 
@@ -48,7 +46,6 @@ export function ApplicationsBoard({
   today,
 }: ApplicationsBoardProps) {
   const isBoard = filters.view === "board";
-  // The board has a column per status, so the status filter only applies to the table.
   const isFiltered = Boolean(filters.q || (!isBoard && filters.status));
   const [panel, setPanel] = useState<Panel | null>(initialPanel);
   const [open, setOpen] = useState(initialPanel !== null);
@@ -56,12 +53,10 @@ export function ApplicationsBoard({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const lastClicked = useRef<number | null>(null);
 
-  // Rows that left the page (deleted, filtered out, other page) drop out of the selection.
   const selectedRows = rows.filter((row) => selectedIds.has(row.id));
 
   function selectRow(index: number, checked: boolean, shiftKey: boolean) {
     const next = new Set(selectedIds);
-    // Shift-click selects everything between the last click and this one, like in a file manager.
     const from = shiftKey && lastClicked.current !== null ? Math.min(lastClicked.current, index) : index;
     const to = shiftKey && lastClicked.current !== null ? Math.max(lastClicked.current, index) : index;
     for (let i = from; i <= to; i++) {
@@ -84,7 +79,6 @@ export function ApplicationsBoard({
 
   function close() {
     setOpen(false);
-    // Drop ?new / ?edit so a refresh doesn't open the panel again.
     const url = new URL(window.location.href);
     if (url.searchParams.has("new") || url.searchParams.has("edit")) {
       url.searchParams.delete("new");
@@ -99,7 +93,7 @@ export function ApplicationsBoard({
         <TitleBar>
           <div className="flex flex-wrap items-baseline gap-x-3">
             <h1>Applications</h1>
-            <p className="font-sans text-xs font-normal">
+            <p className="font-sans text-xs font-medium">
               {total} {total === 1 ? "application" : "applications"}
               {isFiltered && " found"}
             </p>
@@ -115,7 +109,6 @@ export function ApplicationsBoard({
             <UploadIcon /> <span className="max-sm:sr-only">Import</span>
           </Button>
           <ViewSwitch filters={filters} />
-          {/* useSearchParams inside the filters needs a Suspense boundary. */}
           <Suspense>
             <ApplicationFilters showStatus={!isBoard} />
           </Suspense>
@@ -129,7 +122,7 @@ export function ApplicationsBoard({
               <p>No applications match your search.</p>
             ) : (
               <>
-                <p className="font-heading text-xl font-semibold">No applications yet</p>
+                <p className="font-heading text-xl font-bold">No applications yet</p>
                 <p className="mt-2 text-muted-foreground">
                   Add the jobs you applied to, or want to apply to.
                 </p>
@@ -169,7 +162,6 @@ export function ApplicationsBoard({
       <Sheet
         open={open}
         onOpenChange={(next) => (next ? setOpen(true) : close())}
-        // Keep the content until the closing animation is done.
         onOpenChangeComplete={(isOpen) => !isOpen && setPanel(null)}
       >
         <SheetContent className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
@@ -230,7 +222,6 @@ function ViewSwitch({ filters }: { filters: Filters }) {
     <div className="flex h-10 divide-x border shadow-button touch:h-12" role="group" aria-label="View">
       {views.map((view) => {
         const active = filters.view === view.value;
-        // Keep the search, but start the other view fresh otherwise.
         const params = filtersToParams({ q: filters.q, view: view.value });
         return (
           <Link
@@ -239,7 +230,7 @@ function ViewSwitch({ filters }: { filters: Filters }) {
             aria-current={active ? "page" : undefined}
             title={`${view.label} view`}
             className={cn(
-              "flex items-center gap-2 px-3.5 text-sm font-bold",
+              "flex items-center gap-2 px-3.5 text-sm font-semibold",
               active ? "bg-foreground text-card" : "bg-secondary hover:bg-row-hover",
             )}
           >

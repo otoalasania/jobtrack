@@ -107,7 +107,6 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
       data-slot="sheet-title"
       className={cn(
         titleBarClass,
-        // Leaves room for the Close button.
         "block truncate py-2.5 pr-14",
         className
       )}

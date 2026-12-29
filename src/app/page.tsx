@@ -15,7 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { DemoButton } from "@/components/demo-button";
 import { Logo } from "@/components/logo";
 import { GithubIcon } from "@/components/github-icon";
-import { githubUrl } from "@/lib/site";
+import { githubUrl, siteDescription, siteName, siteUrl } from "@/lib/site";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProductPreview } from "./product-preview";
 import { DemoVideo } from "./demo-video";
@@ -61,6 +61,20 @@ const steps = [
   { title: "Learn from it", text: "Your dashboard shows your pace and which applications get answers." },
 ];
 
+export const metadata = { alternates: { canonical: "/" } };
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: siteName,
+  url: siteUrl,
+  description: siteDescription,
+  image: `${siteUrl}/opengraph-image`,
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Any",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
+
 export default async function Home({ searchParams }: PageProps<"/">) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (session) redirect("/dashboard");
@@ -69,38 +83,41 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
-        <Logo />
-        <nav className="flex items-center gap-1">
-          <a
-            href={githubUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="JobTrack on GitHub"
-            className={buttonVariants({ variant: "ghost", size: "icon-sm" })}
-          >
-            <GithubIcon className="size-4" />
-          </a>
-          <ThemeToggle />
-          <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
-            Log in
-          </Link>
-          <Link href="/signup" className={buttonVariants()}>
-            Sign up
-          </Link>
-        </nav>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <header className="border-b bg-secondary text-secondary-foreground">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+          <Logo />
+          <nav className="flex w-full items-center gap-2 sm:w-auto">
+            <a
+              href={githubUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="JobTrack on GitHub"
+              className={buttonVariants({ variant: "outline", size: "icon" })}
+            >
+              <GithubIcon className="size-4" />
+            </a>
+            <ThemeToggle />
+            <Link href="/login" className={`${buttonVariants({ variant: "outline" })} max-sm:ml-auto`}>
+              Log in
+            </Link>
+            <Link href="/signup" className={buttonVariants({ variant: "outline" })}>
+              Sign up
+            </Link>
+          </nav>
+        </div>
       </header>
 
       <main className="flex-1">
-        <section className="mx-auto grid w-full max-w-7xl items-center gap-16 overflow-x-clip px-6 pt-10 pb-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:pt-14">
+        <section className="mx-auto grid w-full max-w-7xl items-center gap-16 overflow-x-clip px-4 pt-10 sm:px-6 pb-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:pt-14">
           <div className="text-center lg:text-left">
-            <p className="mx-auto mb-5 flex w-fit items-center gap-2 rounded-full border bg-background px-3 py-1 text-sm text-muted-foreground lg:mx-0">
-              <span className="size-1.5 rounded-full bg-emerald-500" /> Free · Bring your own spreadsheet
+            <p className="mx-auto mb-5 flex w-fit items-center gap-2 border bg-card px-3 py-1 font-heading text-sm text-card-foreground lg:mx-0">
+              <span className="size-3 border border-status-foreground bg-status-offer" /> Free · Bring your own spreadsheet
             </p>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
+            <h1 className="text-4xl leading-tight text-balance sm:text-5xl">
               Your job search, finally organized.
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-lg text-pretty text-muted-foreground lg:mx-0">
+            <p className="mx-auto mt-5 max-w-xl text-lg text-pretty lg:mx-0">
               Track every application in a table or on a board, see where each one stands and never
               miss a follow-up. Import your old sheet in a minute.
             </p>
@@ -111,7 +128,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               </Link>
               <DemoButton />
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">
+            <p className="mt-4 text-sm">
               {demo === "failed"
                 ? "Sorry, the demo couldn't start. Please try again."
                 : demo === "limited"
@@ -119,10 +136,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   : "The demo needs no sign-up. It's filled with sample jobs."}
             </p>
 
-            <ul className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted-foreground lg:justify-start">
+            <ul className="mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm lg:justify-start">
               {highlights.map((item) => (
                 <li key={item} className="flex items-center gap-1.5">
-                  <CheckIcon className="size-4 text-emerald-600 dark:text-emerald-400" /> {item}
+                  <CheckIcon className="size-4" strokeWidth={3} /> {item}
                 </li>
               ))}
             </ul>
@@ -131,62 +148,64 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <ProductPreview />
         </section>
 
-        <section className="border-t bg-muted/30">
-          <div className="mx-auto w-full max-w-6xl px-6 py-20">
-            <h2 className="text-center text-3xl font-semibold tracking-tight">
+        <section className="border-y bg-secondary text-secondary-foreground">
+          <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+            <h2 className="text-center text-3xl sm:text-4xl">
               Everything a spreadsheet can&apos;t do
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
+            <p className="mx-auto mt-4 max-w-2xl text-center text-base text-balance">
               All the tools to stay on top of fifty open applications, without the mess.
             </p>
-            <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {features.map((feature) => (
-                <li key={feature.title} className="rounded-xl border bg-background p-6">
-                  <span className="flex size-9 items-center justify-center rounded-lg bg-muted">
-                    <feature.icon className="size-5" />
-                  </span>
-                  <p className="mt-4 font-medium">{feature.title}</p>
-                  <p className="mt-1.5 text-sm text-muted-foreground">{feature.text}</p>
+                <li key={feature.title} className="border bg-card p-6 text-card-foreground shadow-button">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-11 shrink-0 items-center justify-center border border-status-foreground bg-status-applied text-status-foreground">
+                      <feature.icon className="size-5" />
+                    </span>
+                    <h3 className="text-base font-bold">{feature.title}</h3>
+                  </div>
+                  <p className="mt-4 text-sm leading-relaxed">{feature.text}</p>
                 </li>
               ))}
             </ul>
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-5xl px-6 pt-20">
-          <h2 className="text-center text-3xl font-semibold tracking-tight">See it in action</h2>
-          <p className="mx-auto mt-3 max-w-xl text-center text-muted-foreground">
+        <section className="mx-auto w-full max-w-5xl px-4 pt-20 sm:px-6">
+          <h2 className="text-center text-3xl sm:text-4xl">See it in action</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-center text-base text-balance">
             Half a minute in the real app: the dashboard, search, the board and a note on an interview.
           </p>
           <div className="mt-10">
-            <DemoVideo />
+            <DemoVideo duration={28.5} />
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-6 py-20">
-          <h2 className="text-center text-3xl font-semibold tracking-tight">How it works</h2>
-          <ol className="mt-12 grid gap-8 sm:grid-cols-3">
+        <section className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+          <h2 className="text-center text-3xl sm:text-4xl">How it works</h2>
+          <ol className="mt-12 grid gap-6 sm:grid-cols-3">
             {steps.map((step, index) => (
-              <li key={step.title} className="text-center">
-                <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-foreground font-semibold text-background">
+              <li key={step.title} className="border bg-card p-6 text-center text-card-foreground shadow-button">
+                <span className="mx-auto flex size-11 items-center justify-center border bg-title-bar font-heading text-xl font-bold text-title-bar-foreground">
                   {index + 1}
                 </span>
-                <p className="mt-4 font-medium">{step.title}</p>
-                <p className="mx-auto mt-1.5 max-w-xs text-sm text-muted-foreground">{step.text}</p>
+                <h3 className="mt-4 text-base font-bold">{step.title}</h3>
+                <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed">{step.text}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-6 pb-24">
-          <div className="rounded-2xl bg-foreground px-6 py-14 text-center text-background">
-            <h2 className="text-3xl font-semibold tracking-tight">Ready to get organized?</h2>
-            <p className="mx-auto mt-3 max-w-md text-background/70">
+        <section className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">
+          <div className="border bg-title-bar px-6 py-14 text-center text-title-bar-foreground shadow-window">
+            <h2 className="text-3xl sm:text-4xl">Ready to get organized?</h2>
+            <p className="mx-auto mt-4 max-w-lg text-base text-balance">
               It takes a minute to start, and your old spreadsheet comes with you.
             </p>
             <Link
               href="/signup"
-              className={`${buttonVariants({ size: "lg", variant: "secondary" })} mt-8`}
+              className={`${buttonVariants({ size: "lg" })} mt-8`}
             >
               Get started free
             </Link>
@@ -194,12 +213,12 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-6 text-sm text-muted-foreground">
-          <Logo className="h-5 text-foreground" />
+      <footer className="border-t bg-secondary text-secondary-foreground">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-6 text-sm sm:px-6">
+          <Logo />
           <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
             Built with Next.js, Postgres and a bit of AI.
-            <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-foreground">
+            <a href={githubUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-link underline underline-offset-4 hover:no-underline touch:min-h-11">
               <GithubIcon className="size-4" /> Open source on GitHub
             </a>
           </span>

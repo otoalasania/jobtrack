@@ -68,11 +68,9 @@ export function BulkActions({ selected, onClear }: BulkActionsProps) {
   }
 
   return (
-    // Sticks to the top of the screen, so it stays in reach however far down you select.
     <div className="sticky top-0 z-30 border-t bg-row-hover">
-      {/* -mb-0.5 hides the table's top border under this bar's bottom one, so they don't double up. */}
       <div className="-mb-0.5 flex flex-wrap items-center gap-3 border-b bg-row-hover px-4 py-2.5">
-        <span className="mr-1 text-sm font-bold tabular-nums">{count} selected</span>
+        <span className="mr-1 text-sm font-semibold tabular-nums">{count} selected</span>
 
         <Select items={statusItems} value={null} onValueChange={(value) => value && changeStatus(value)}>
           <SelectTrigger size="sm" disabled={isPending} aria-label="Change status of selected">

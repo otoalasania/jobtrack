@@ -2,7 +2,6 @@ import type { ImportRow } from "@/lib/import/build-rows";
 import { formatDate } from "@/lib/format";
 import { StatusBadge } from "@/components/status-badge";
 
-// Every row that will be imported, so you can check the AI's work before saving.
 export function ImportReview({ rows }: { rows: ImportRow[] }) {
   if (rows.length === 0) return null;
 
@@ -11,21 +10,20 @@ export function ImportReview({ rows }: { rows: ImportRow[] }) {
       <table className="w-full text-sm">
         <thead className="sticky top-0 bg-secondary text-left text-secondary-foreground shadow-[inset_0_-2px_0_var(--border)]">
           <tr>
-            <th className="px-3 py-2 font-bold">Company</th>
-            <th className="px-3 py-2 font-bold">Role</th>
-            <th className="px-3 py-2 font-bold">Status</th>
-            <th className="px-3 py-2 font-bold">Applied</th>
-            <th className="px-3 py-2 font-bold">Source</th>
+            <th className="px-3 py-2 font-semibold">Company</th>
+            <th className="px-3 py-2 font-semibold">Role</th>
+            <th className="px-3 py-2 font-semibold">Status</th>
+            <th className="px-3 py-2 font-semibold">Applied</th>
+            <th className="px-3 py-2 font-semibold">Source</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => {
-            // Form inputs are loosely typed (strings or numbers), so read them as text here.
             const notes = String(row.values.notes ?? "");
             const appliedAt = String(row.values.appliedAt ?? "");
             return (
               <tr key={row.line} className="border-b-[1px] last:border-b-0 even:bg-row-alt" title={notes || undefined}>
-                <td className="max-w-40 truncate px-3 py-1.5 font-bold">{row.values.company}</td>
+                <td className="max-w-40 truncate px-3 py-1.5 font-semibold">{row.values.company}</td>
                 <td className="max-w-48 truncate px-3 py-1.5">{row.values.role}</td>
                 <td className="px-3 py-1.5">
                   <StatusBadge status={row.values.status ?? "applied"} />
@@ -50,7 +48,7 @@ export function SkippedRows({ rows }: { rows: ImportRow[] }) {
 
   return (
     <div className="border border-destructive bg-card p-4 text-sm">
-      <p className="font-bold text-destructive">
+      <p className="font-semibold text-destructive">
         {rows.length} {rows.length === 1 ? "row" : "rows"} will be skipped
       </p>
       <ul className="mt-1 list-disc pl-5">

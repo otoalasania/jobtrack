@@ -18,10 +18,10 @@ export default async function SettingsPage() {
   const isDemo = isDemoEmail(session.user.email);
 
   return (
-    <main className="mx-auto grid w-full max-w-2xl gap-6 p-6">
+    <main className="mx-auto grid w-full max-w-2xl gap-6 p-3 pb-8 sm:p-6">
       <div>
-        <h1 className="text-2xl font-semibold">Settings</h1>
-        <p className="text-sm text-muted-foreground">Your account and your data.</p>
+        <h1 className="text-3xl">Settings</h1>
+        <p className="mt-1 text-sm">Your account and your data.</p>
       </div>
 
       <Card>
@@ -54,8 +54,7 @@ export default async function SettingsPage() {
             the status history.
           </CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          {/* Plain links: the browser downloads the file, no JavaScript needed. */}
+        <CardContent className="flex flex-wrap gap-3">
           <a href="/api/export?format=csv" className={buttonVariants({ variant: "outline" })}>
             <DownloadIcon /> Download CSV
           </a>
@@ -65,7 +64,7 @@ export default async function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-destructive/40">
+      <Card>
         <CardHeader>
           <CardTitle>Delete account</CardTitle>
           <CardDescription>

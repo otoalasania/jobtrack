@@ -28,7 +28,6 @@ import { ImportReview, SkippedRows } from "./import-review";
 type Result = { imported: number; skipped: number; invalid: number };
 type Mode = "ai" | "manual";
 
-// The sheet's first data row is row 2 (row 1 is the header).
 const lineOf = (index: number) => index + 2;
 
 function dayOrderFor(rows: string[][], targets: ImportTarget[]) {
@@ -55,7 +54,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [result, setResult] = useState<Result | null>(null);
-  // Lets a slow AI answer be ignored once you went back or closed the panel.
   const aiRequest = useRef(0);
 
   function reset() {
@@ -72,7 +70,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     setResult(null);
   }
 
-  // Back to the paste/upload step, keeping what you pasted.
   function goBack() {
     aiRequest.current++;
     setTable(null);
@@ -83,7 +80,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   }
 
   function loadText(text: string) {
-    // Papa works out the separator itself: commas from a CSV file, tabs when pasted from a sheet.
     const { data } = Papa.parse<string[]>(text.trim(), { skipEmptyLines: "greedy" });
     const [headers, ...rows] = data;
     loadTable(headers, rows);
@@ -92,7 +88,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
   function handlePaste(event: React.ClipboardEvent<HTMLTextAreaElement>) {
     const html = event.clipboardData.getData("text/html");
     const table = html.includes("<table") ? parseClipboardTable(html) : null;
-    if (!table) return; // plain text: let the normal paste happen
+    if (!table) return;
 
     event.preventDefault();
     loadTable(table.headers, table.rows);
@@ -124,7 +120,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       return;
     }
 
-    // The keyword guess is the fallback for anything the AI can't handle.
     const guessed = guessTargets(headers);
     setTable({ headers, rows });
     setTargets(guessed);
@@ -154,7 +149,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     let notSetUp = false;
     let limitMessage: string | null = null;
 
-    // A few batches at a time: faster than one by one, gentler than all at once.
     let next = 0;
     async function worker() {
       while (next < batches.length && !notSetUp && !limitMessage) {
@@ -189,7 +183,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       const missedNote = `AI didn't read ${missed} ${missed === 1 ? "row" : "rows"}; those were matched by column names.`;
       setAiNote(limitMessage ? `${limitMessage} ${missedNote}` : missedNote);
     }
-    // One day order for the whole sheet, worked out from every date the AI found.
     const dateTexts = [...results.values()].flatMap((row) =>
       [row.appliedAtText, row.followUpAtText].filter((text): text is string => Boolean(text)),
     );
@@ -201,7 +194,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     () => (table ? buildRows(table.headers, table.rows, targets, dayOrder) : []),
     [table, targets, dayOrder],
   );
-  // AI rows where we have them, the column-name guess for anything the AI missed.
   const aiRows = useMemo(() => {
     if (!cleaned) return null;
     const byLine = new Map<number, ImportRow>();
@@ -209,7 +201,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     return byLine;
   }, [cleaned, dayOrder]);
   const rows = mode === "ai" && aiRows ? manualRows.map((row) => aiRows.get(row.line) ?? row) : manualRows;
-  // Only ask about day order when some dates could really be read both ways.
   const hasAmbiguousDates = cleaned
     ? [...cleaned.values()].some(
         (row) => isAmbiguousDate(row.appliedAtText ?? "") || isAmbiguousDate(row.followUpAtText ?? ""),
@@ -222,7 +213,6 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
     setTargets((current) =>
       current.map((existing, i) => {
         if (i === column) return target;
-        // Company, role, etc. can only come from one column: the old one moves to notes.
         if (existing === target && target !== "extra" && target !== "skip") return "extra";
         return existing;
       }),
@@ -281,7 +271,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               <span className="flex size-14 items-center justify-center border border-status-foreground bg-status-offer text-status-foreground">
                 <CheckCircle2Icon className="size-8" />
               </span>
-              <p className="font-heading text-xl font-semibold">
+              <p className="font-heading text-xl font-bold">
                 Imported {result.imported} {result.imported === 1 ? "application" : "applications"}
               </p>
               <div className="text-sm text-muted-foreground">
@@ -293,7 +283,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
             <div className="grid justify-items-center gap-4 py-16 text-center">
               <SparklesIcon className="size-8 text-muted-foreground" />
               <div>
-                <p className="font-bold">AI is reading your rows</p>
+                <p className="font-semibold">AI is reading your rows</p>
                 <p className="text-sm text-muted-foreground tabular-nums">
                   {cleaning.done} of {cleaning.total}
                 </p>
@@ -364,8 +354,8 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               )}
 
               <section className="grid gap-2">
-                <h3 className="font-bold">
-                  Preview <span className="font-normal text-muted-foreground">· {ready.length} ready</span>
+                <h3 className="font-semibold">
+                  Preview <span className="font-medium text-muted-foreground">· {ready.length} ready</span>
                 </h3>
                 <ImportReview rows={ready} />
                 <SkippedRows rows={broken} />
@@ -404,7 +394,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
 
               <label className="grid cursor-pointer justify-items-center gap-2 border border-dashed p-8 text-center hover:bg-row-hover focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
                 <FileUpIcon className="size-6 text-muted-foreground" />
-                <span className="font-bold">Upload an Excel or CSV file</span>
+                <span className="font-semibold">Upload an Excel or CSV file</span>
                 <span className="text-sm text-muted-foreground">
                   In Google Sheets: File → Download → Microsoft Excel (.xlsx). Excel files keep the
                   links in your cells, CSV files don&apos;t.

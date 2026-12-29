@@ -50,7 +50,7 @@ export function LoginForm({ passwordReset = false }: { passwordReset?: boolean }
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <CardContent className="grid gap-4">
           {passwordReset && (
-            <p role="status" className="rounded-lg bg-emerald-500/10 p-3 text-sm text-emerald-700 dark:text-emerald-400">
+            <p role="status" className="border border-status-foreground bg-status-offer p-3 text-sm text-status-foreground">
               Password changed. Log in with your new password.
             </p>
           )}
@@ -73,7 +73,7 @@ export function LoginForm({ passwordReset = false }: { passwordReset?: boolean }
             />
             <Link
               href="/forgot-password"
-              className="justify-self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              className="justify-self-end text-sm inline-flex items-center text-link underline underline-offset-4 hover:no-underline touch:min-h-11"
             >
               Forgot password?
             </Link>
@@ -90,7 +90,7 @@ export function LoginForm({ passwordReset = false }: { passwordReset?: boolean }
           </Button>
           <p className="text-sm text-muted-foreground">
             No account yet?{" "}
-            <Link href="/signup" className="text-foreground underline underline-offset-4">
+            <Link href="/signup" className="inline-flex items-center text-link underline underline-offset-4 hover:no-underline touch:min-h-11">
               Sign up
             </Link>
           </p>

@@ -2,12 +2,11 @@ import Link from "next/link";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ResetPasswordForm } from "./reset-password-form";
 
-export const metadata = { title: "Choose a new password" };
+export const metadata = { title: "Choose a new password", robots: { index: false } };
 
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   const { token, error } = await searchParams;
 
-  // Better Auth sends people here with ?error=INVALID_TOKEN when the link is old or used.
   if (typeof token !== "string" || error) {
     return (
       <Card>
@@ -18,7 +17,7 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
           </CardDescription>
         </CardHeader>
         <CardFooter>
-          <Link href="/forgot-password" className="text-sm underline underline-offset-4">
+          <Link href="/forgot-password" className="text-sm inline-flex items-center text-link underline underline-offset-4 hover:no-underline touch:min-h-11">
             Send a new link
           </Link>
         </CardFooter>

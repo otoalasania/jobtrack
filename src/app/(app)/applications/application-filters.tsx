@@ -29,7 +29,6 @@ export function ApplicationFilters({ showStatus = true }: { showStatus?: boolean
   const [syncedQuery, setSyncedQuery] = useState(currentQuery);
   const debounce = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // The URL can change without typing (back button, "Clear filters"), so follow it.
   if (currentQuery !== syncedQuery) {
     setSyncedQuery(currentQuery);
     if (query.trim() !== currentQuery) setQuery(currentQuery);
@@ -41,7 +40,6 @@ export function ApplicationFilters({ showStatus = true }: { showStatus?: boolean
       if (value) params.set(key, value);
       else params.delete(key);
     }
-    // Any filter change makes the old page number meaningless.
     params.delete("page");
 
     const search = params.toString();
@@ -52,7 +50,6 @@ export function ApplicationFilters({ showStatus = true }: { showStatus?: boolean
 
   function handleSearch(value: string) {
     setQuery(value);
-    // Wait until the user stops typing before hitting the server.
     clearTimeout(debounce.current);
     debounce.current = setTimeout(() => {
       if (value.trim() !== currentQuery) updateParams({ q: value.trim() || null });

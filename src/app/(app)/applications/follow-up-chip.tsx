@@ -1,7 +1,6 @@
 import { BellIcon } from "lucide-react";
 import { cn } from "cn";
 
-// Lime means the follow-up is close; later ones stay plain.
 export function FollowUpChip({
   soon,
   className,
@@ -14,7 +13,7 @@ export function FollowUpChip({
   return (
     <span
       className={cn(
-        "inline-flex w-fit items-center gap-1.5 border px-2 py-0.5 text-xs font-bold tabular-nums",
+        "inline-flex h-7 w-fit items-center gap-1.5 border px-2 text-xs whitespace-nowrap font-semibold tabular-nums",
         soon ? "border-status-foreground bg-lime text-status-foreground" : "bg-card text-card-foreground",
         className,
       )}

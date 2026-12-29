@@ -131,7 +131,6 @@ function AlertDialogTitle({
       data-slot="alert-dialog-title"
       className={cn(
         titleBarClass,
-        // Reaches the edges of the padded dialog, with room for the Close button.
         "-mx-4 -mt-4 block py-2.5 pr-14",
         className
       )}

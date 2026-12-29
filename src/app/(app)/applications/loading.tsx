@@ -12,7 +12,7 @@ export default function ApplicationsLoading() {
           <Skeleton className="h-10 min-w-48 flex-1" />
         </div>
         {Array.from({ length: 12 }, (_, i) => (
-          <div key={i} className="flex h-11 items-center gap-6 border-t px-3.5 even:bg-row-alt">
+          <div key={i} className="flex h-12 items-center gap-6 border-t px-3.5 even:bg-row-alt">
             <Skeleton className="h-4 w-32" />
             <Skeleton className="h-4 w-44 max-sm:hidden" />
             <Skeleton className="h-7 w-28 max-sm:ml-auto" />

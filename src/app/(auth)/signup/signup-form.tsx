@@ -84,7 +84,7 @@ export function SignupForm() {
           </Button>
           <p className="text-sm text-muted-foreground">
             Already have an account?{" "}
-            <Link href="/login" className="text-foreground underline underline-offset-4">
+            <Link href="/login" className="inline-flex items-center text-link underline underline-offset-4 hover:no-underline touch:min-h-11">
               Log in
             </Link>
           </p>

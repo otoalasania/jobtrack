@@ -9,7 +9,7 @@ export function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
     <span
       className={cn(
-        "inline-flex h-7 items-center border border-status-foreground px-2 text-xs font-bold whitespace-nowrap",
+        "inline-flex h-7 w-24 items-center border border-status-foreground px-2 text-xs font-semibold whitespace-nowrap",
         STATUS_COLORS[status].badge,
       )}
     >

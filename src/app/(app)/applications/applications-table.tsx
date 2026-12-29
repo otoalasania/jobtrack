@@ -10,7 +10,6 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { ApplicationCard, ApplicationRow } from "./application-row";
 
-// Location has no sort: ordering by city is rarely useful.
 const columns: { label: string; sort?: SortColumn }[] = [
   { label: "Company", sort: "company" },
   { label: "Role", sort: "role" },
@@ -42,7 +41,6 @@ export function ApplicationsTable({
   const direction = filters.dir ?? DEFAULT_DIRECTION[filters.sort];
 
   function sortHref(sort: SortColumn) {
-    // Clicking the active column flips it; a new column starts in its natural order.
     const dir =
       filters.sort === sort ? (direction === "asc" ? "desc" : "asc") : DEFAULT_DIRECTION[sort];
     const params = filtersToParams({ ...filters, sort, dir, page: 1 });
@@ -71,7 +69,7 @@ export function ApplicationsTable({
               {columns.map((column) => {
                 if (!column.sort) {
                   return (
-                    <th key={column.label} className="border-r px-3 py-3 font-bold whitespace-nowrap last:border-r-0">
+                    <th key={column.label} className="border-r px-3 py-3 font-semibold whitespace-nowrap last:border-r-0">
                       {column.label}
                     </th>
                   );
@@ -81,7 +79,7 @@ export function ApplicationsTable({
                 return (
                   <th
                     key={column.label}
-                    className="border-r px-3 py-3 font-bold whitespace-nowrap last:border-r-0"
+                    className="border-r px-3 py-3 font-semibold whitespace-nowrap last:border-r-0"
                     aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : undefined}
                   >
                     <Link

@@ -19,7 +19,6 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
   const params = await searchParams;
   const filters = parseApplicationFilters(params);
 
-  // The board shows everything at once; the table is paged.
   const { rows, total, pageCount } =
     filters.view === "board"
       ? await listBoardApplications(session.user.id, filters.q).then((rows) => ({
@@ -29,12 +28,10 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
         }))
       : await listApplications(session.user.id, filters);
 
-  // Asking for page 9 of 3 (e.g. after deleting rows) sends you to the last real page.
   if (filters.page > pageCount) {
     redirect(`/applications?${filtersToParams({ ...filters, page: pageCount })}`);
   }
 
-  // ?edit=<id> opens that application, even if it isn't on this page.
   const editId = typeof params.edit === "string" ? params.edit : null;
   const editing = editId
     ? (rows.find((row) => row.id === editId) ?? (await getOwnedApplication(editId, session.user.id)))

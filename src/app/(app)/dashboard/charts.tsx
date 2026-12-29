@@ -1,34 +1,34 @@
 import { STATUS_COLORS } from "@/lib/application-status";
+import { TitleBar } from "@/components/ui/title-bar";
 
 const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 
 type Week = { start: Date; count: number };
 
-// Bars for applications sent per week. Plain divs, so it renders on the server with no chart library.
 export function WeeklyChart({ weeks }: { weeks: Week[] }) {
   const max = Math.max(...weeks.map((week) => week.count), 1);
   const total = weeks.reduce((sum, week) => sum + week.count, 0);
   const thisWeek = weeks.at(-1)?.count ?? 0;
 
   return (
-    <section className="rounded-xl border p-5">
-      <div className="mb-8 flex items-baseline justify-between gap-4">
-        <h2 className="font-semibold">Applications per week</h2>
-        <p className="text-sm text-muted-foreground">
-          <span className="font-medium text-foreground tabular-nums">{thisWeek}</span> this week ·{" "}
+    <section className="border bg-card text-card-foreground shadow-window">
+      <TitleBar>
+        <h2>Applications per week</h2>
+      </TitleBar>
+      <div className="p-4 sm:p-5">
+        <p className="mb-8 text-sm text-muted-foreground">
+          <span className="font-semibold text-card-foreground tabular-nums">{thisWeek}</span> this week ·{" "}
           <span className="tabular-nums">{total}</span> in {weeks.length} weeks
         </p>
-      </div>
 
       <div className="flex h-40 gap-2">
-        {/* A tiny y axis: just the max and zero. */}
         <div className="flex w-5 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums">
           <span className="-mt-2">{max}</span>
           <span className="-mb-2">0</span>
         </div>
 
         <div className="relative flex-1">
-          <div className="absolute inset-x-0 top-0 border-t border-dashed" />
+          <div className="absolute inset-x-0 top-0 border-t border-dashed border-border/40" />
           <ol className="relative flex h-full items-end gap-1.5 border-b">
             {weeks.map((week) => {
               const label = `Week of ${shortDate.format(week.start)}: ${week.count} ${
@@ -39,18 +39,16 @@ export function WeeklyChart({ weeks }: { weeks: Week[] }) {
                 <li
                   key={week.start.toISOString()}
                   aria-label={label}
-                  // The whole column is the hover target, not only the (maybe tiny) bar.
                   className="group relative flex h-full flex-1 items-end justify-center"
                 >
                   <span
-                    className="block w-full max-w-7 rounded-t bg-sky-500 transition-opacity group-hover:opacity-80"
+                    className="block w-full max-w-8 bg-chart-1 group-hover:opacity-75"
                     style={{ height }}
                   />
                   <span
                     role="tooltip"
-                    // Floats just above the bar it belongs to.
                     style={{ bottom: `calc(${height} + 6px)` }}
-                    className="pointer-events-none absolute z-10 hidden rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background group-hover:block"
+                    className="pointer-events-none absolute z-10 hidden border bg-popover px-2 py-1 text-xs whitespace-nowrap text-popover-foreground shadow-button group-hover:block"
                   >
                     {label}
                   </span>
@@ -61,7 +59,6 @@ export function WeeklyChart({ weeks }: { weeks: Week[] }) {
         </div>
       </div>
 
-      {/* Every other week labeled (every fourth on a phone), so the dates never crowd each other. */}
       <ol className="mt-2 ml-7 flex gap-1.5 text-xs text-muted-foreground">
         {weeks.map((week, index) => {
           const fromEnd = weeks.length - 1 - index;
@@ -76,13 +73,13 @@ export function WeeklyChart({ weeks }: { weeks: Week[] }) {
           );
         })}
       </ol>
+      </div>
     </section>
   );
 }
 
 type Funnel = { sent: number; interview: number; offer: number };
 
-// How far your applications got. Interviews that ended in a rejection still count as interviews.
 export function FunnelChart({ funnel }: { funnel: Funnel }) {
   const steps = [
     { label: "Applied", value: funnel.sent, color: STATUS_COLORS.applied.dot },
@@ -91,32 +88,49 @@ export function FunnelChart({ funnel }: { funnel: Funnel }) {
   ];
 
   return (
-    <section className="rounded-xl border p-5">
-      <h2 className="mb-1 font-semibold">How far you got</h2>
-      <p className="mb-5 text-sm text-muted-foreground">Out of every application you sent.</p>
+    <section className="border bg-card text-card-foreground shadow-window">
+      <TitleBar>
+        <h2>How far you got</h2>
+      </TitleBar>
+      <div className="p-4 sm:p-5">
+        <p className="mb-5 text-sm text-muted-foreground">Out of every application you sent.</p>
 
-      <ol className="grid gap-4">
-        {steps.map((step) => {
-          const percent = funnel.sent ? Math.round((step.value / funnel.sent) * 100) : 0;
-          return (
-            <li key={step.label} className="grid gap-1.5">
-              <div className="flex items-baseline justify-between text-sm">
-                <span>{step.label}</span>
-                <span className="text-muted-foreground tabular-nums">
-                  <span className="font-medium text-foreground">{step.value}</span> · {percent}%
-                </span>
-              </div>
-              <div className="h-2.5 overflow-hidden rounded-full bg-muted">
-                <div
-                  className={`h-full rounded-full ${step.color}`}
-                  // A sliver stays visible for small non-zero values.
-                  style={{ width: step.value ? `max(${percent}%, 0.5rem)` : 0 }}
-                />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+        <ol className="grid gap-3">
+          {steps.map((step) => {
+            const percent = funnel.sent ? Math.round((step.value / funnel.sent) * 100) : 0;
+            return (
+              <BarRow key={step.label} label={step.label} color={step.color} percent={percent} empty={step.value === 0}>
+                {step.value} · {percent}%
+              </BarRow>
+            );
+          })}
+        </ol>
+      </div>
     </section>
+  );
+}
+
+type BarRowProps = {
+  label: React.ReactNode;
+  color: string;
+  percent: number;
+  empty: boolean;
+  children: React.ReactNode;
+};
+
+export function BarRow({ label, color, percent, empty, children }: BarRowProps) {
+  return (
+    <li className="grid min-h-8 grid-cols-[5.5rem_1fr_5.5rem] items-center gap-3 text-sm">
+      <span>{label}</span>
+      <span className="h-6 border bg-muted">
+        {!empty && (
+          <span
+            className={`block h-full ${percent < 100 ? "border-r border-status-foreground" : ""} ${color}`}
+            style={{ width: `max(${percent}%, 0.5rem)` }}
+          />
+        )}
+      </span>
+      <span className="text-right font-semibold tabular-nums">{children}</span>
+    </li>
   );
 }

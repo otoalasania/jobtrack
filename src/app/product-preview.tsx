@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BellIcon, KanbanIcon, SearchIcon, Table2Icon, TrendingUpIcon } from "lucide-react";
-import { STATUS_LABELS, type ApplicationStatus } from "@/lib/application-status";
-import { StatusBadge, StatusDot } from "@/components/status-badge";
+import { BellIcon, KanbanIcon, SearchIcon, Table2Icon } from "lucide-react";
+import { STATUS_COLORS, STATUS_LABELS, type ApplicationStatus } from "@/lib/application-status";
+import { StatusBadge } from "@/components/status-badge";
+import { TitleBar } from "@/components/ui/title-bar";
 
 type PreviewJob = {
   company: string;
@@ -14,9 +15,6 @@ type PreviewJob = {
   followUp?: string;
 };
 
-// A static picture of the app, built from the real components' styles,
-// so it always matches the app and never goes stale like a screenshot would.
-// The table and the board show the same jobs, like the real app does.
 const jobs: PreviewJob[] = [
   { company: "Starling Labs", role: "Frontend Engineer", status: "saved", source: "Referral" },
   { company: "Meridian Travel", role: "React Developer", status: "saved", source: "LinkedIn" },
@@ -37,7 +35,6 @@ const SWITCH_EVERY_MS = 4000;
 
 export function ProductPreview() {
   const [view, setView] = useState<View>("board");
-  // Clicking a view stops the slideshow, so it doesn't change under your cursor.
   const [autoplay, setAutoplay] = useState(true);
 
   useEffect(() => {
@@ -54,66 +51,32 @@ export function ProductPreview() {
   }
 
   return (
-    <div className="relative">
-      {/* Soft color behind the window so the hero doesn't feel flat. */}
-      <div
-        aria-hidden
-        className="absolute -inset-x-10 -inset-y-12 -z-10 rounded-full bg-linear-to-tr from-sky-200/70 via-emerald-100/60 to-amber-100/70 blur-3xl dark:from-sky-900/40 dark:via-emerald-900/30 dark:to-amber-900/30"
-      />
-
-      <figure
-        aria-label="A preview of JobTrack showing your applications as a table or as a board"
-        className="overflow-hidden rounded-2xl border bg-background shadow-2xl shadow-black/15"
-      >
-        <div className="flex items-center gap-3 border-b bg-muted/50 px-4 py-3">
-          <span className="flex gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-red-400" />
-            <span className="size-2.5 rounded-full bg-amber-400" />
-            <span className="size-2.5 rounded-full bg-emerald-400" />
-          </span>
-          <span className="ml-1 text-sm font-medium">Applications</span>
-          <span className="text-xs text-muted-foreground">{jobs.length}</span>
-
-          <span className="ml-auto hidden h-7 w-36 items-center gap-1.5 rounded-md border bg-background px-2 text-xs text-muted-foreground sm:flex">
-            <SearchIcon className="size-3.5" /> Search…
-          </span>
-          <div className="flex rounded-lg border bg-background p-0.5 sm:ml-0 max-sm:ml-auto">
-            <ViewButton active={view === "table"} onClick={() => choose("table")} icon={Table2Icon} label="Table" />
-            <ViewButton active={view === "board"} onClick={() => choose("board")} icon={KanbanIcon} label="Board" />
-          </div>
+    <figure
+      aria-label="A preview of JobTrack showing your applications as a table or as a board"
+      className="border bg-card text-card-foreground shadow-window"
+    >
+      <TitleBar>
+        Applications <span className="ml-1 font-sans text-xs font-medium">{jobs.length}</span>
+      </TitleBar>
+      <div className="flex items-center gap-3 border-b bg-secondary px-4 py-3">
+        <span className="hidden h-9 flex-1 items-center gap-2 border bg-card px-2.5 text-xs text-muted-foreground sm:flex">
+          <SearchIcon className="size-3.5" /> Search…
+        </span>
+        <div className="flex divide-x border shadow-button">
+          <ViewButton active={view === "table"} onClick={() => choose("table")} icon={Table2Icon} label="Table" />
+          <ViewButton active={view === "board"} onClick={() => choose("board")} icon={KanbanIcon} label="Board" />
         </div>
+      </div>
 
-        {/* Both views stay mounted and cross-fade, so the window never changes size. */}
-        <div className="relative h-100">
-          <ViewPane active={view === "table"}>
-            <TablePreview />
-          </ViewPane>
-          <ViewPane active={view === "board"}>
-            <BoardPreview />
-          </ViewPane>
-        </div>
-      </figure>
-
-      <FloatingCard className="-bottom-6 -left-8">
-        <span className="flex size-8 items-center justify-center rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400">
-          <BellIcon className="size-4" />
-        </span>
-        <span className="grid">
-          <span className="text-sm font-medium">Follow up with Pixel &amp; Pine</span>
-          <span className="text-xs text-muted-foreground">Interview · tomorrow</span>
-        </span>
-      </FloatingCard>
-
-      <FloatingCard className="-right-6 -bottom-10">
-        <span className="flex size-8 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
-          <TrendingUpIcon className="size-4" />
-        </span>
-        <span className="grid">
-          <span className="text-sm font-medium">33% got an interview</span>
-          <span className="text-xs text-muted-foreground">This month</span>
-        </span>
-      </FloatingCard>
-    </div>
+      <div className="relative h-100">
+        <ViewPane active={view === "table"}>
+          <TablePreview />
+        </ViewPane>
+        <ViewPane active={view === "board"}>
+          <BoardPreview />
+        </ViewPane>
+      </div>
+    </figure>
   );
 }
 
@@ -133,8 +96,8 @@ function ViewButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex h-6 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 ${
-        active ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
+      className={`flex h-8 items-center gap-1.5 px-3 text-xs font-semibold touch:h-11 ${
+        active ? "bg-foreground text-card" : "bg-secondary text-secondary-foreground hover:bg-row-hover"
       }`}
     >
       <Icon className="size-3.5" /> {label}
@@ -156,79 +119,65 @@ function ViewPane({ active, children }: { active: boolean; children: React.React
   );
 }
 
-function FloatingCard({ className, children }: { className: string; children: React.ReactNode }) {
-  return (
-    <div
-      aria-hidden
-      className={`absolute hidden items-center gap-3 rounded-xl border bg-background/95 py-2.5 pr-4 pl-2.5 text-left shadow-xl shadow-black/10 backdrop-blur lg:flex ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
 function TablePreview() {
   return (
-    <div className="h-full p-4">
-      <div className="overflow-hidden rounded-xl border">
-        <table className="w-full text-left text-[13px]">
-          <thead className="border-b bg-muted/50 text-xs text-muted-foreground">
-            <tr>
-              <th className="px-3 py-2 font-medium">Company</th>
-              <th className="hidden px-3 py-2 font-medium sm:table-cell">Role</th>
-              <th className="px-3 py-2 font-medium">Status</th>
-              <th className="hidden px-3 py-2 font-medium xl:table-cell">Source</th>
-              <th className="hidden px-3 py-2 font-medium sm:table-cell">Applied</th>
+    <div className="h-full overflow-hidden">
+      <table className="w-full text-left text-[13px]">
+        <thead className="border-b">
+          <tr>
+            <th className="px-3 py-2 font-semibold">Company</th>
+            <th className="hidden px-3 py-2 font-semibold sm:table-cell">Role</th>
+            <th className="px-3 py-2 font-semibold">Status</th>
+            <th className="hidden px-3 py-2 font-semibold xl:table-cell">Source</th>
+            <th className="hidden px-3 py-2 font-semibold sm:table-cell">Applied</th>
+          </tr>
+        </thead>
+        <tbody>
+          {jobs.map((job) => (
+            <tr key={job.company} className="border-b-[1px] even:bg-row-alt">
+              <td className="max-w-36 truncate px-3 py-1 font-semibold text-link">{job.company}</td>
+              <td className="hidden max-w-44 truncate px-3 py-1.5 sm:table-cell">{job.role}</td>
+              <td className="px-3 py-1">
+                <StatusBadge status={job.status} />
+              </td>
+              <td className="hidden truncate px-3 py-1.5 text-muted-foreground xl:table-cell">{job.source}</td>
+              <td className="hidden px-3 py-1.5 whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">
+                {job.applied ?? ""}
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {jobs.map((job) => (
-              <tr key={job.company} className="border-b last:border-b-0">
-                <td className="max-w-36 truncate px-3 py-1.5 font-medium">{job.company}</td>
-                <td className="hidden max-w-44 truncate px-3 py-1.5 sm:table-cell">{job.role}</td>
-                <td className="px-3 py-1">
-                  <StatusBadge status={job.status} />
-                </td>
-                <td className="hidden truncate px-3 py-1.5 text-muted-foreground xl:table-cell">{job.source}</td>
-                <td className="hidden px-3 py-1.5 whitespace-nowrap text-muted-foreground tabular-nums sm:table-cell">
-                  {job.applied ?? ""}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
 
 function BoardPreview() {
   return (
-    <div className="grid h-full grid-cols-2 gap-2 p-4 sm:grid-cols-4">
+    <div className="grid h-full grid-cols-2 gap-3 bg-background p-4 sm:grid-cols-4">
       {boardStatuses.map((status, index) => {
         const cards = jobs.filter((job) => job.status === status);
         return (
           <div
             key={status}
-            // Two columns fit on a phone; all four from tablets up.
-            className={`min-w-0 flex-col rounded-xl border bg-muted/40 p-1.5 ${index > 1 ? "hidden sm:flex" : "flex"}`}
+            className={`min-w-0 flex-col overflow-hidden border bg-card ${index > 1 ? "hidden sm:flex" : "flex"}`}
           >
-            <div className="flex items-center gap-2 px-1.5 pt-1 pb-2 text-left">
-              <StatusDot status={status} />
-              <span className="truncate text-[13px] font-medium">{STATUS_LABELS[status]}</span>
-              <span className="ml-auto text-xs text-muted-foreground">{cards.length}</span>
+            <div className={`flex items-center gap-2 border-b px-2 py-1.5 text-left ${STATUS_COLORS[status].badge}`}>
+              <span className="truncate font-heading text-base font-bold">{STATUS_LABELS[status]}</span>
+              <span className="ml-auto text-xs font-semibold">{cards.length}</span>
             </div>
-            <div className="grid gap-1.5">
+            <div className="grid grid-cols-1">
               {cards.map((card) => (
-                <div key={card.company} className="grid gap-0.5 rounded-lg border bg-background p-2.5 text-left shadow-xs">
-                  <span className="truncate text-[13px] font-medium">{card.company}</span>
-                  <span className="truncate text-xs text-muted-foreground">{card.role}</span>
-                  <span className="mt-1 truncate text-[11px] text-muted-foreground">
-                    {card.applied ? `${card.source} · ${card.applied}` : card.source}
-                  </span>
-                  {card.followUp && (
-                    <span className="mt-1 flex items-center gap-1 truncate text-[11px] font-medium text-amber-700 dark:text-amber-400">
+                <div key={card.company} className="flex h-24 flex-col border-b p-2.5 text-left">
+                  <span className="truncate text-[13px] font-semibold text-link">{card.company}</span>
+                  <span className="mt-0.5 truncate text-xs">{card.role}</span>
+                  {card.followUp ? (
+                    <span className="mt-auto flex h-6 w-fit items-center gap-1 border border-status-foreground bg-lime px-1.5 text-xs font-semibold text-status-foreground">
                       <BellIcon className="size-3 shrink-0" /> {card.followUp}
+                    </span>
+                  ) : (
+                    <span className="mt-auto flex h-6 items-center truncate text-xs text-muted-foreground">
+                      {card.applied ?? card.source}
                     </span>
                   )}
                 </div>

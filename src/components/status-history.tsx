@@ -14,20 +14,17 @@ type HistoryEntry = { id: string; status: ApplicationStatus; changedAt: string; 
 
 type State = { entries: HistoryEntry[] } | { error: true } | null;
 
-// Every status change is saved, so this shows the road a job took: Saved → Applied → Interview…
 export function StatusHistory({ applicationId }: { applicationId: string }) {
   const [state, setState] = useState<State>(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    // The REST API already returns the history with the application.
     fetch(`/api/applications/${applicationId}`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<{ data: { history: HistoryEntry[] } }>;
       })
-      // Oldest first reads like a story.
       .then(({ data }) => setState({ entries: [...data.history].reverse() }))
       .catch((error) => {
         if (!controller.signal.aborted) {
@@ -41,7 +38,7 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
 
   return (
     <section className="grid gap-3 border-t pt-5">
-      <h3 className="text-sm font-bold">History</h3>
+      <h3 className="text-sm font-semibold">History</h3>
 
       {state === null ? (
         <div className="grid gap-3" aria-label="Loading history">
@@ -59,12 +56,11 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
             const isLast = index === state.entries.length - 1;
             return (
               <li key={entry.id} className="relative flex gap-3 pb-4 last:pb-0">
-                {/* The line joining one step to the next. */}
                 {!isLast && <span aria-hidden className="absolute top-4 bottom-0 left-[5px] w-0.5 bg-border" />}
                 <StatusDot status={entry.status} className="mt-1 z-10" />
                 <div className="grid min-w-0 flex-1 gap-1">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className={isLast ? "font-bold" : undefined}>{STATUS_LABELS[entry.status]}</span>
+                    <span className={isLast ? "font-semibold" : undefined}>{STATUS_LABELS[entry.status]}</span>
                     <time dateTime={entry.changedAt} className="text-muted-foreground tabular-nums">
                       {formatDate(new Date(entry.changedAt))}
                     </time>
@@ -80,7 +76,6 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
   );
 }
 
-// Notes for one step, like "Talked to Sam, the hiring manager. Asked about testing."
 function HistoryNote({ entryId, initialNote }: { entryId: string; initialNote: string | null }) {
   const [note, setNote] = useState(initialNote);
   const [draft, setDraft] = useState<string | null>(null);
@@ -108,7 +103,6 @@ function HistoryNote({ entryId, initialNote }: { entryId: string; initialNote: s
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
-            // Cmd/Ctrl+Enter saves, Escape gives up, and neither reaches the form around us.
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
               event.preventDefault();
               save();

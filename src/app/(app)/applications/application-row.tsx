@@ -19,7 +19,6 @@ type ApplicationRowProps = {
   onOpen: () => void;
 };
 
-// The status pill works the same in the table row and the phone card.
 function useStatusChange(application: Application) {
   const [status, setOptimisticStatus] = useOptimistic(application.status);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +27,6 @@ function useStatusChange(application: Application) {
   function changeStatus(next: ApplicationStatus) {
     setError(null);
     startTransition(async () => {
-      // Show the new status right away; it rolls back by itself if the save fails.
       setOptimisticStatus(next);
       const result = await updateApplicationStatus(application.id, next);
       if (result.error) setError(result.error);
@@ -43,25 +41,24 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
   const today = useToday();
   const followUp = followUpState(application.followUpAt, today);
 
+  const quiet = selected ? "" : "text-muted-foreground";
+
   return (
     <tr
       onClick={onOpen}
       data-selected={selected || undefined}
       className={cn(
-        "group/row cursor-pointer border-b-[1px] last:border-b-0",
-        // Either or: a stripe or hover color under a selected row's white text would hide it.
+        "group/row h-12 cursor-pointer border-b-[1px] last:border-b-0",
         selected ? "bg-title-bar text-title-bar-foreground" : "even:bg-row-alt hover:bg-row-hover",
       )}
     >
       <td
         className="w-12 py-1.5 pl-3.5"
         onClick={(event) => event.stopPropagation()}
-        // Shift-click would also select page text; we only want the range of rows.
         onMouseDown={(event) => event.shiftKey && event.preventDefault()}
       >
         <Checkbox
           checked={selected}
-          // On the purple row a purple checkbox would disappear.
           className="data-checked:border-black data-checked:bg-white data-checked:text-black"
           aria-label={`Select ${application.company}`}
           onCheckedChange={(checked, details) =>
@@ -70,14 +67,13 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
         />
       </td>
       <td className="max-w-56 px-3 py-1.5">
-        {/* A real button so the row can be opened with the keyboard too. */}
         <button
           type="button"
           onClick={(event) => {
             event.stopPropagation();
             onOpen();
           }}
-          className="block max-w-full truncate text-left font-bold text-link underline underline-offset-4 group-data-selected/row:text-title-bar-foreground focus-visible:outline-offset-0 group-data-selected/row:focus-visible:outline-title-bar-foreground"
+          className="block max-w-full truncate text-left font-semibold text-link underline underline-offset-4 group-data-selected/row:text-title-bar-foreground focus-visible:outline-offset-0 group-data-selected/row:focus-visible:outline-title-bar-foreground"
         >
           {application.company}
         </button>
@@ -87,18 +83,14 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
       <td className="px-3 py-1" onClick={(event) => event.stopPropagation()}>
         <StatusSelect variant="pill" value={status} onChange={changeStatus} />
       </td>
-      <td className="max-w-40 truncate px-3 py-1.5">{application.source ?? ""}</td>
-      <td className="max-w-40 truncate px-3 py-1.5">{application.location ?? ""}</td>
-      <td className="px-3 py-1.5 whitespace-nowrap tabular-nums">
+      <td className={cn("max-w-40 truncate px-3 py-1.5", quiet)}>{application.source ?? ""}</td>
+      <td className={cn("max-w-40 truncate px-3 py-1.5", quiet)}>{application.location ?? ""}</td>
+      <td className={cn("px-3 py-1.5 whitespace-nowrap tabular-nums", quiet)}>
         {formatDate(application.appliedAt) ?? ""}
       </td>
-      <td
-        className={`px-3 py-1.5 whitespace-nowrap tabular-nums ${
-          followUp === "past" ? "text-muted-foreground group-data-selected/row:text-title-bar-foreground" : ""
-        }`}
-      >
+      <td className={cn("px-3 py-1.5 whitespace-nowrap tabular-nums", followUp === "past" && quiet)}>
         {followUp === "soon" ? (
-          <FollowUpChip soon>{formatDate(application.followUpAt)}</FollowUpChip>
+          <FollowUpChip soon className="w-34">{formatDate(application.followUpAt)}</FollowUpChip>
         ) : (
           (formatDate(application.followUpAt) ?? "")
         )}
@@ -107,7 +99,6 @@ export function ApplicationRow({ application, selected, onSelect, onOpen }: Appl
   );
 }
 
-// On a phone a seven-column table doesn't fit, so each application is a card instead.
 export function ApplicationCard({ application, onOpen }: { application: Application; onOpen: () => void }) {
   const { status, error, changeStatus } = useStatusChange(application);
   const today = useToday();
@@ -118,17 +109,15 @@ export function ApplicationCard({ application, onOpen }: { application: Applicat
     <li className="relative border-b p-3 last:border-b-0 even:bg-row-alt active:bg-row-hover">
       <div className="flex items-start gap-3">
         <div className="grid min-w-0 flex-1 gap-0.5">
-          {/* The button covers the whole card, so a tap anywhere opens it. */}
           <button
             type="button"
             onClick={onOpen}
-            className="truncate text-left font-bold text-link underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ring"
+            className="truncate text-left font-semibold text-link underline underline-offset-4 after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ring"
           >
             {application.company}
           </button>
           <span className="truncate text-sm text-muted-foreground">{application.role}</span>
         </div>
-        {/* Above the card-wide button, so tapping the pill changes the status instead. */}
         <div className="relative">
           <StatusSelect variant="pill" value={status} onChange={changeStatus} />
         </div>

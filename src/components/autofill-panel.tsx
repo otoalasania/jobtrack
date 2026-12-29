@@ -44,7 +44,7 @@ export function AutofillPanel({ onFill }: AutofillPanelProps) {
   return (
     <div className="grid gap-3 border bg-row-alt p-4">
       <div>
-        <p className="font-bold">Paste the job posting</p>
+        <p className="font-semibold">Paste the job posting</p>
         <p className="text-sm text-muted-foreground">
           AI fills in what it finds. Check the fields before saving.
         </p>

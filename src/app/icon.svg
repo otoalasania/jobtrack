@@ -1,11 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>@media (prefers-color-scheme: dark) { .outline { fill: #cfc2ff } .shadow { fill: #6a4fc4 } }</style>
-  <rect class="shadow" x="4" y="4" width="28" height="28" fill="#000000"/>
-  <rect class="outline" x="0" y="0" width="28" height="28" fill="#000000"/>
-  <rect x="2" y="2" width="24" height="6" fill="#d9f255"/>
-  <rect x="21" y="4" width="3" height="2" fill="#000000"/>
-  <rect x="2" y="10" width="24" height="16" fill="#43269a"/>
-  <rect x="5" y="10" width="4" height="13" fill="#ffffff"/>
-  <rect x="12" y="10" width="4" height="9" fill="#ffffff"/>
-  <rect x="19" y="10" width="4" height="5" fill="#d9f255"/>
+  <g shape-rendering="crispEdges">
+    <rect class="shadow" x="2" y="2" width="30" height="30" fill="#000000"/>
+    <rect class="outline" x="0" y="0" width="30" height="30" fill="#000000"/>
+    <rect x="2" y="2" width="26" height="18" fill="#ffffff"/>
+    <rect x="2" y="22" width="5" height="6" fill="#ffffff"/>
+    <rect x="7" y="22" width="5" height="6" fill="#ddd3ff"/>
+    <rect x="12" y="22" width="6" height="6" fill="#d9f255"/>
+    <rect x="18" y="22" width="5" height="6" fill="#7fe0c4"/>
+    <rect x="23" y="22" width="5" height="6" fill="#d2d2d2"/>
+  </g>
+  <path d="M19.74 4V14.09Q19.74 15.03 19.41 15.8Q19.08 16.58 18.47 17.12Q17.86 17.66 17 17.95Q16.13 18.24 15.07 18.24Q12.92 18.24 11.75 17.17Q10.58 16.09 10.26 14.35L13.1 13.77Q13.27 14.67 13.72 15.23Q14.17 15.79 15.07 15.79Q15.83 15.79 16.26 15.3Q16.69 14.81 16.69 13.79V6.47H12.08V4Z"/>
 </svg>
