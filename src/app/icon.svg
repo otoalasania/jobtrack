@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-  <style>@media (prefers-color-scheme: dark) { .outline { fill: #cfc2ff } .shadow { fill: #0d0718 } }</style>
+  <style>@media (prefers-color-scheme: dark) { .outline { fill: #cfc2ff } .shadow { fill: #6a4fc4 } }</style>
   <rect class="shadow" x="4" y="4" width="28" height="28" fill="#000000"/>
   <rect class="outline" x="0" y="0" width="28" height="28" fill="#000000"/>
   <rect x="2" y="2" width="24" height="6" fill="#d9f255"/>
