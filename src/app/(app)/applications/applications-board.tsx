@@ -17,6 +17,7 @@ import { DeleteApplicationButton } from "@/components/delete-application-button"
 import { StatusHistory } from "@/components/status-history";
 import { TodayProvider } from "@/components/today-context";
 import { Button } from "@/components/ui/button";
+import { TitleBar } from "@/components/ui/title-bar";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApplicationFilters } from "./application-filters";
 import { ApplicationsKanban } from "./applications-kanban";
@@ -94,70 +95,74 @@ export function ApplicationsBoard({
 
   return (
     <TodayProvider value={today}>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">Applications</h1>
-          <p className="text-sm text-muted-foreground">
-            {total} {total === 1 ? "application" : "applications"}
-            {isFiltered && " found"}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <ViewSwitch filters={filters} />
-          <Button variant="outline" onClick={() => setImportOpen(true)}>
-            <UploadIcon /> <span className="hidden sm:inline">Import</span>
-          </Button>
+      <div className="border bg-card text-card-foreground shadow-window">
+        <TitleBar>
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h1>Applications</h1>
+            <p className="font-sans text-xs font-normal">
+              {total} {total === 1 ? "application" : "applications"}
+              {isFiltered && " found"}
+            </p>
+          </div>
+        </TitleBar>
+
+        <div className="flex flex-wrap items-center gap-3 bg-secondary p-3 sm:p-4">
           <Button onClick={() => show({ mode: "new" })}>
             <PlusIcon /> <span className="sm:hidden">Add</span>
             <span className="hidden sm:inline">Add application</span>
           </Button>
+          <Button variant="outline" onClick={() => setImportOpen(true)}>
+            <UploadIcon /> <span className="max-sm:sr-only">Import</span>
+          </Button>
+          <ViewSwitch filters={filters} />
+          {/* useSearchParams inside the filters needs a Suspense boundary. */}
+          <Suspense>
+            <ApplicationFilters showStatus={!isBoard} />
+          </Suspense>
         </div>
+
+        <BulkActions selected={selectedRows} onClear={() => selectAll(false)} />
+
+        {rows.length === 0 ? (
+          <div className="border-t px-4 py-12 text-center">
+            {isFiltered ? (
+              <p>No applications match your search.</p>
+            ) : (
+              <>
+                <p className="font-heading text-xl font-semibold">No applications yet</p>
+                <p className="mt-2 text-muted-foreground">
+                  Add the jobs you applied to, or want to apply to.
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <Button onClick={() => show({ mode: "new" })}>
+                    <PlusIcon /> Add your first application
+                  </Button>
+                  <Button variant="outline" onClick={() => setImportOpen(true)}>
+                    <UploadIcon /> Import from a spreadsheet
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          !isBoard && (
+            <ApplicationsTable
+              rows={rows}
+              filters={filters}
+              onOpen={(application) => show({ mode: "edit", application })}
+              selected={selectedIds}
+              onSelect={selectRow}
+              onSelectAll={selectAll}
+            />
+          )
+        )}
+
+        {!isBoard && <TableFooter filters={filters} total={total} pageCount={pageCount} />}
       </div>
 
-      {/* useSearchParams inside the filters needs a Suspense boundary. */}
-      <Suspense>
-        <ApplicationFilters showStatus={!isBoard} />
-      </Suspense>
-
-      {rows.length === 0 ? (
-        <div className="rounded-xl border border-dashed p-10 text-center">
-          {isFiltered ? (
-            <p className="text-muted-foreground">No applications match your search.</p>
-          ) : (
-            <>
-              <p className="font-medium">No applications yet</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Add the jobs you applied to, or want to apply to.
-              </p>
-              <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <Button onClick={() => show({ mode: "new" })}>
-                  <PlusIcon /> Add your first application
-                </Button>
-                <Button variant="outline" onClick={() => setImportOpen(true)}>
-                  <UploadIcon /> Import from a spreadsheet
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
-      ) : isBoard ? (
+      {isBoard && rows.length > 0 && (
         <ApplicationsKanban rows={rows} onOpen={(application) => show({ mode: "edit", application })} />
-      ) : (
-        <ApplicationsTable
-          rows={rows}
-          filters={filters}
-          onOpen={(application) => show({ mode: "edit", application })}
-          selected={selectedIds}
-          onSelect={selectRow}
-          onSelectAll={selectAll}
-        />
       )}
-
-      {!isBoard && <TableFooter filters={filters} total={total} pageCount={pageCount} />}
-
-      {/* Room for the floating bar, so it never covers the last rows. */}
-      {selectedRows.length > 0 && <div className="h-20" />}
-      <BulkActions selected={selectedRows} onClear={() => selectAll(false)} />
 
       <ImportSheet open={importOpen} onOpenChange={setImportOpen} />
 
@@ -222,7 +227,7 @@ const views: { value: View; label: string; icon: typeof TableIcon }[] = [
 
 function ViewSwitch({ filters }: { filters: Filters }) {
   return (
-    <div className="flex rounded-lg border p-0.5" role="group" aria-label="View">
+    <div className="flex h-10 divide-x border shadow-button touch:h-12" role="group" aria-label="View">
       {views.map((view) => {
         const active = filters.view === view.value;
         // Keep the search, but start the other view fresh otherwise.
@@ -234,8 +239,8 @@ function ViewSwitch({ filters }: { filters: Filters }) {
             aria-current={active ? "page" : undefined}
             title={`${view.label} view`}
             className={cn(
-              "flex items-center gap-1.5 rounded-md px-2.5 text-sm transition-colors",
-              active ? "bg-muted font-medium" : "text-muted-foreground hover:text-foreground",
+              "flex items-center gap-2 px-3.5 text-sm font-bold",
+              active ? "bg-foreground text-card" : "bg-secondary hover:bg-row-hover",
             )}
           >
             <view.icon className="size-4" />

@@ -51,16 +51,16 @@ export function ApplicationsTable({
 
   return (
     <>
-      <ul className="grid gap-2 md:hidden">
+      <ul className="border-t md:hidden">
         {rows.map((row) => (
           <ApplicationCard key={row.id} application={row} onOpen={() => onOpen(row)} />
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-xl border md:block">
-        <table className="w-full min-w-[56rem] text-sm">
-          <thead className="border-b bg-muted/50 text-left text-xs text-muted-foreground">
+      <div className="hidden overflow-x-auto border-t md:block">
+        <table className="w-full min-w-[64rem] text-sm">
+          <thead className="border-b text-left">
             <tr>
-              <th className="w-10 py-2 pl-3">
+              <th className="w-12 border-r pl-3.5">
                 <Checkbox
                   checked={selectedCount > 0 && selectedCount === rows.length}
                   indeterminate={selectedCount > 0 && selectedCount < rows.length}
@@ -71,7 +71,7 @@ export function ApplicationsTable({
               {columns.map((column) => {
                 if (!column.sort) {
                   return (
-                    <th key={column.label} className="px-3 py-2 font-medium">
+                    <th key={column.label} className="border-r px-3 py-3 font-bold whitespace-nowrap last:border-r-0">
                       {column.label}
                     </th>
                   );
@@ -81,16 +81,16 @@ export function ApplicationsTable({
                 return (
                   <th
                     key={column.label}
-                    className="px-3 py-2 font-medium"
+                    className="border-r px-3 py-3 font-bold whitespace-nowrap last:border-r-0"
                     aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : undefined}
                   >
                     <Link
                       href={sortHref(column.sort)}
                       scroll={false}
-                      className={`inline-flex items-center gap-1 hover:text-foreground ${active ? "text-foreground" : ""}`}
+                      className="inline-flex items-center gap-1 underline-offset-4 hover:underline"
                     >
                       {column.label}
-                      {active && <Arrow className="size-3" />}
+                      {active && <Arrow className="size-3.5" strokeWidth={3} />}
                     </Link>
                   </th>
                 );

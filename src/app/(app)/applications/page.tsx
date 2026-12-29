@@ -46,7 +46,7 @@ export default async function ApplicationsPage({ searchParams }: PageProps<"/app
       : null;
 
   return (
-    <main className="mx-auto w-full max-w-6xl p-6">
+    <main className="mx-auto w-full max-w-7xl p-3 pb-8 sm:p-6">
       <ApplicationsBoard
         rows={rows}
         total={total}

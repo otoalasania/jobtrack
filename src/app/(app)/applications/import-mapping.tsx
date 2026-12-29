@@ -27,14 +27,14 @@ export function ImportMapping({ table, targets, onTargetChange, dayOrder, onDayO
   return (
     <>
       <section className="grid gap-2">
-        <h3 className="font-medium">Your columns</h3>
-        <ul className="divide-y rounded-xl border">
+        <h3 className="font-bold">Your columns</h3>
+        <ul className="divide-y border">
           {table.headers.map((header, column) => {
             const sample = table.rows.find((row) => row[column]?.trim())?.[column];
             return (
               <li key={column} className="grid grid-cols-[1fr_11rem] items-center gap-3 px-4 py-2.5">
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{header || `Column ${column + 1}`}</p>
+                  <p className="truncate text-sm font-bold">{header || `Column ${column + 1}`}</p>
                   <p className="truncate text-xs text-muted-foreground">{sample ?? "empty"}</p>
                 </div>
                 <Select

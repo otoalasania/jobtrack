@@ -38,6 +38,7 @@
   --color-title-bar-foreground: var(--title-bar-foreground);
   --color-link: var(--link);
   --color-row-alt: var(--row-alt);
+  --color-row-hover: var(--row-hover);
   --color-hard-shadow: var(--hard-shadow);
   --color-grape: var(--grape);
   --color-lime: var(--lime);
@@ -104,6 +105,7 @@
   --title-bar-foreground: #ffffff;
   --link: var(--grape);
   --row-alt: #f7f4ff;
+  --row-hover: #ddd3ff;
   --chart-1: var(--grape);
 
   --hard-shadow: #000000;
@@ -142,6 +144,7 @@
 
   --link: #cfc2ff;
   --row-alt: #332355;
+  --row-hover: #46337a;
   --chart-1: #cfc2ff;
 
   --hard-shadow: #6a4fc4;

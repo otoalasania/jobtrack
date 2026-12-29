@@ -42,9 +42,9 @@ export function AutofillPanel({ onFill }: AutofillPanelProps) {
   }
 
   return (
-    <div className="grid gap-3 rounded-xl border bg-muted/30 p-4">
+    <div className="grid gap-3 border bg-row-alt p-4">
       <div>
-        <p className="font-medium">Paste the job posting</p>
+        <p className="font-bold">Paste the job posting</p>
         <p className="text-sm text-muted-foreground">
           AI fills in what it finds. Check the fields before saving.
         </p>
@@ -53,7 +53,7 @@ export function AutofillPanel({ onFill }: AutofillPanelProps) {
         value={posting}
         onChange={(event) => setPosting(event.target.value)}
         rows={6}
-        className="max-h-72 bg-background"
+        className="max-h-72"
         placeholder="Copy the whole job description and paste it here…"
         aria-label="Job posting"
         disabled={isPending}
@@ -65,10 +65,10 @@ export function AutofillPanel({ onFill }: AutofillPanelProps) {
         </p>
       )}
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={isPending}>
+        <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isPending}>
           Cancel
         </Button>
-        <Button type="button" onClick={handleAutofill} disabled={isPending || posting.trim().length === 0}>
+        <Button type="button" variant="outline" onClick={handleAutofill} disabled={isPending || posting.trim().length === 0}>
           <SparklesIcon /> {isPending ? "Reading…" : "Autofill"}
         </Button>
       </div>

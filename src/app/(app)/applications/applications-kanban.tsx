@@ -1,12 +1,12 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { BellIcon } from "lucide-react";
 import { cn } from "cn";
 import type { Application } from "@/db/schema";
 import { updateApplicationStatus } from "@/actions/applications";
 import {
   APPLICATION_STATUSES,
+  STATUS_COLORS,
   STATUS_HINTS,
   STATUS_LABELS,
   type ApplicationStatus,
@@ -14,7 +14,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { followUpState } from "@/lib/follow-up";
 import { useToday } from "@/components/today-context";
-import { StatusDot } from "@/components/status-badge";
+import { FollowUpChip } from "./follow-up-chip";
 
 type Move = { id: string; status: ApplicationStatus };
 
@@ -51,18 +51,18 @@ export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
   return (
     <>
       {error && (
-        <p role="alert" className="mb-3 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+        <p role="alert" className="mt-6 border bg-card p-3 text-sm text-destructive">
           {error}
         </p>
       )}
-      <p className="mb-3 text-sm text-muted-foreground">
+      <p className="mt-6 mb-3 text-sm">
         {/* Dragging needs a mouse; on touch screens the card opens and you pick the status there. */}
         <span className="pointer-coarse:hidden">Drag a card to another column to change its status. Click it to edit.</span>
         <span className="hidden pointer-coarse:inline">Tap a card to edit it or change its status.</span>
       </p>
 
-      <div className="-mx-6 overflow-x-auto px-6 pb-4">
-        <div className="grid min-w-[960px] grid-cols-5 gap-3">
+      <div className="-mx-3 overflow-x-auto px-3 pb-4 sm:-mx-6 sm:px-6">
+        <div className="grid min-w-[1216px] grid-cols-5 gap-4">
           {APPLICATION_STATUSES.map((status) => {
             const cards = optimisticRows.filter((row) => row.status === status);
             return (
@@ -83,17 +83,19 @@ export function ApplicationsKanban({ rows, onOpen }: ApplicationsKanbanProps) {
                   drop(status);
                 }}
                 className={cn(
-                  "flex min-h-64 flex-col rounded-xl border bg-muted/40 p-2 transition-colors",
-                  overColumn === status && "border-foreground/30 bg-muted",
+                  "flex min-h-64 min-w-0 flex-col border text-card-foreground shadow-window",
+                  overColumn === status ? "bg-row-hover" : "bg-card",
                 )}
               >
-                <header className="flex items-center gap-2 px-1.5 pt-1 pb-2.5" title={STATUS_HINTS[status]}>
-                  <StatusDot status={status} />
-                  <h2 className="text-sm font-medium">{STATUS_LABELS[status]}</h2>
-                  <span className="ml-auto text-xs text-muted-foreground tabular-nums">{cards.length}</span>
+                <header
+                  className={cn("flex min-h-11 items-center gap-2 border-b px-3", STATUS_COLORS[status].badge)}
+                  title={STATUS_HINTS[status]}
+                >
+                  <h2 className="text-lg">{STATUS_LABELS[status]}</h2>
+                  <span className="ml-auto text-sm font-bold tabular-nums">{cards.length}</span>
                 </header>
 
-                <ul className="grid gap-2">
+                <ul className="grid grid-cols-1">
                   {cards.map((application) => (
                     <KanbanCard
                       key={application.id}
@@ -157,16 +159,16 @@ function KanbanCard({ application, dragging, onDragStart, onDragEnd, onOpen }: K
       }}
       onDragEnd={onDragEnd}
       className={cn(
-        "grid cursor-grab gap-0.5 rounded-lg border bg-background p-3 shadow-xs transition-opacity outline-none select-none hover:border-foreground/20 focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing",
+        "grid cursor-grab gap-0.5 border-b p-3 select-none hover:bg-row-hover focus-visible:-outline-offset-3 active:cursor-grabbing",
         dragging && "opacity-40",
       )}
     >
-      <span className="truncate text-sm font-medium">{application.company}</span>
+      <span className="truncate text-sm font-bold text-link underline underline-offset-4">{application.company}</span>
       <span className="truncate text-sm text-muted-foreground">{application.role}</span>
       {meta && <span className="mt-1.5 truncate text-xs text-muted-foreground">{meta}</span>}
       {followUp === "soon" && (
-        <span className="mt-1.5 flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-          <BellIcon className="size-3" /> Follow up {formatDate(application.followUpAt)}
+        <span className="mt-2">
+          <FollowUpChip soon className="px-1.5 text-[0.75rem] whitespace-nowrap">Follow up {formatDate(application.followUpAt)}</FollowUpChip>
         </span>
       )}
     </li>

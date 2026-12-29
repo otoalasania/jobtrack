@@ -33,7 +33,7 @@ export function TableFooter({ filters, total, pageCount }: TableFooterProps) {
   const linkClass = buttonVariants({ variant: "outline", size: "icon-sm" });
 
   return (
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-secondary px-3 py-2.5 text-sm sm:px-4">
       <p className="tabular-nums">
         {first}–{last} of {total}
       </p>

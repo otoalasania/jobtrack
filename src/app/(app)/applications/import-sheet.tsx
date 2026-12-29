@@ -278,8 +278,10 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
         <div className="flex-1 overflow-y-auto px-5 pb-6">
           {result ? (
             <div className="grid justify-items-center gap-3 py-10 text-center">
-              <CheckCircle2Icon className="size-10 text-emerald-500" />
-              <p className="text-lg font-medium">
+              <span className="flex size-14 items-center justify-center border border-status-foreground bg-status-offer text-status-foreground">
+                <CheckCircle2Icon className="size-8" />
+              </span>
+              <p className="font-heading text-xl font-semibold">
                 Imported {result.imported} {result.imported === 1 ? "application" : "applications"}
               </p>
               <div className="text-sm text-muted-foreground">
@@ -291,14 +293,14 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
             <div className="grid justify-items-center gap-4 py-16 text-center">
               <SparklesIcon className="size-8 text-muted-foreground" />
               <div>
-                <p className="font-medium">AI is reading your rows</p>
+                <p className="font-bold">AI is reading your rows</p>
                 <p className="text-sm text-muted-foreground tabular-nums">
                   {cleaning.done} of {cleaning.total}
                 </p>
               </div>
-              <div className="h-1.5 w-64 overflow-hidden rounded-full bg-muted">
+              <div className="h-5 w-64 border bg-card p-0.5">
                 <div
-                  className="h-full rounded-full bg-foreground transition-[width] duration-500"
+                  className="h-full bg-chart-1 transition-[width] duration-500"
                   style={{ width: `${Math.max(5, (cleaning.done / cleaning.total) * 100)}%` }}
                 />
               </div>
@@ -309,7 +311,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
           ) : table ? (
             <div className="grid gap-5">
               {mode === "ai" && cleaned ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3 text-sm">
+                <div className="flex flex-wrap items-center justify-between gap-2 border bg-row-alt p-3 text-sm">
                   <p className="flex items-center gap-2">
                     <SparklesIcon className="size-4" /> AI cleaned your rows. Hover a row to see its notes.
                   </p>
@@ -319,7 +321,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
                 </div>
               ) : (
                 cleaned && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted p-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border bg-row-alt p-3 text-sm">
                     <p>You&apos;re matching columns yourself.</p>
                     <Button variant="link" size="sm" className="h-auto p-0" onClick={() => setMode("ai")}>
                       <SparklesIcon /> Use the AI result
@@ -327,7 +329,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
                   </div>
                 )
               )}
-              {aiNote && <p className="rounded-lg bg-muted p-3 text-sm text-muted-foreground">{aiNote}</p>}
+              {aiNote && <p className="border bg-row-alt p-3 text-sm">{aiNote}</p>}
 
               {mode === "ai" && hasAmbiguousDates && (
                 <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -362,7 +364,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               )}
 
               <section className="grid gap-2">
-                <h3 className="font-medium">
+                <h3 className="font-bold">
                   Preview <span className="font-normal text-muted-foreground">· {ready.length} ready</span>
                 </h3>
                 <ImportReview rows={ready} />
@@ -397,12 +399,12 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               </section>
 
               <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
+                <span className="h-0.5 flex-1 bg-border" /> or <span className="h-0.5 flex-1 bg-border" />
               </div>
 
-              <label className="grid cursor-pointer justify-items-center gap-2 rounded-xl border border-dashed p-8 text-center transition-colors hover:bg-muted/50">
+              <label className="grid cursor-pointer justify-items-center gap-2 border border-dashed p-8 text-center hover:bg-row-hover focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-ring">
                 <FileUpIcon className="size-6 text-muted-foreground" />
-                <span className="font-medium">Upload an Excel or CSV file</span>
+                <span className="font-bold">Upload an Excel or CSV file</span>
                 <span className="text-sm text-muted-foreground">
                   In Google Sheets: File → Download → Microsoft Excel (.xlsx). Excel files keep the
                   links in your cells, CSV files don&apos;t.
@@ -422,20 +424,20 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
           )}
 
           {error && (
-            <p role="alert" className="mt-4 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            <p role="alert" className="mt-4 border border-destructive bg-card p-3 text-sm text-destructive">
               {error}
             </p>
           )}
         </div>
 
-        <div className="flex items-center gap-2 border-t px-5 py-4">
+        <div className="flex items-center gap-2 border-t bg-secondary px-5 py-4">
           {result ? (
             <Button className="ml-auto" onClick={() => onOpenChange(false)}>
               Done
             </Button>
           ) : table ? (
             <>
-              <Button variant="ghost" onClick={goBack} disabled={importing}>
+              <Button variant="outline" onClick={goBack} disabled={importing}>
                 <ArrowLeftIcon /> Back
               </Button>
               <Button
@@ -453,7 +455,7 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
               </Button>
             </>
           ) : (
-            <Button variant="ghost" className="ml-auto" onClick={() => onOpenChange(false)}>
+            <Button variant="outline" className="ml-auto" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
           )}

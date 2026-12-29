@@ -37,7 +37,7 @@ export function DeleteApplicationButton({ id, company, onDeleted }: DeleteApplic
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger render={<Button type="button" variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" />}>
+      <AlertDialogTrigger render={<Button type="button" variant="destructive" />}>
         <Trash2Icon /> Delete
       </AlertDialogTrigger>
       <AlertDialogContent>

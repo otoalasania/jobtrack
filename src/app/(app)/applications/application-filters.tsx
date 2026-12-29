@@ -60,16 +60,16 @@ export function ApplicationFilters({ showStatus = true }: { showStatus?: boolean
   }
 
   return (
-    <div className="mb-4 flex flex-col gap-3 sm:flex-row" data-pending={isPending || undefined}>
+    <div className="flex min-w-0 flex-1 basis-full flex-col gap-3 sm:flex-row lg:basis-0" data-pending={isPending || undefined}>
       <div className="relative flex-1">
-        <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-card-foreground" />
         <Input
           type="search"
           value={query}
           onChange={(event) => handleSearch(event.target.value)}
           placeholder="Search company, role, location, notes…"
           aria-label="Search applications"
-          className="pl-8"
+          className="pl-10"
           maxLength={100}
         />
       </div>

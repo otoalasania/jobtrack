@@ -18,9 +18,9 @@ export function SignOutButton() {
   }
 
   return (
-    <Button variant="ghost" size="sm" onClick={handleSignOut} disabled={pending} aria-label="Sign out">
-      <LogOutIcon className="sm:hidden" />
-      <span className="hidden sm:inline">{pending ? "Signing out…" : "Sign out"}</span>
+    <Button variant="outline" className="max-lg:w-10 max-lg:px-0 touch:max-lg:w-11" onClick={handleSignOut} disabled={pending} aria-label="Sign out">
+      <LogOutIcon />
+      <span className="hidden lg:inline">{pending ? "Signing out…" : "Sign out"}</span>
     </Button>
   );
 }

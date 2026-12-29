@@ -41,12 +41,12 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
 
   return (
     <section className="grid gap-3 border-t pt-5">
-      <h3 className="text-sm font-medium">History</h3>
+      <h3 className="text-sm font-bold">History</h3>
 
       {state === null ? (
         <div className="grid gap-3" aria-label="Loading history">
           {[0, 1].map((i) => (
-            <div key={i} className="h-4 w-40 animate-pulse rounded bg-muted" />
+            <div key={i} className="h-4 w-40 animate-pulse bg-muted" />
           ))}
         </div>
       ) : "error" in state ? (
@@ -64,7 +64,7 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
                 <StatusDot status={entry.status} className="mt-1 z-10" />
                 <div className="grid min-w-0 flex-1 gap-1">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className={isLast ? "font-medium" : undefined}>{STATUS_LABELS[entry.status]}</span>
+                    <span className={isLast ? "font-bold" : undefined}>{STATUS_LABELS[entry.status]}</span>
                     <time dateTime={entry.changedAt} className="text-muted-foreground tabular-nums">
                       {formatDate(new Date(entry.changedAt))}
                     </time>
@@ -128,10 +128,10 @@ function HistoryNote({ entryId, initialNote }: { entryId: string; initialNote: s
         />
         {error && <p className="text-xs text-destructive">{error}</p>}
         <div className="flex gap-2">
-          <Button type="button" size="sm" onClick={save} disabled={isPending}>
+          <Button type="button" size="sm" variant="outline" onClick={save} disabled={isPending}>
             {isPending ? "Saving…" : "Save note"}
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setDraft(null)} disabled={isPending}>
+          <Button type="button" size="sm" variant="outline" onClick={() => setDraft(null)} disabled={isPending}>
             Cancel
           </Button>
         </div>
@@ -146,16 +146,16 @@ function HistoryNote({ entryId, initialNote }: { entryId: string; initialNote: s
         type="button"
         onClick={() => setDraft(note)}
         aria-label="Edit note"
-        className="shrink-0 rounded p-1 text-muted-foreground opacity-60 hover:text-foreground hover:opacity-100 focus-visible:opacity-100"
+        className="flex size-7 shrink-0 items-center justify-center text-link hover:bg-row-hover touch:-my-2.5 touch:size-11"
       >
-        <PencilIcon className="size-3" />
+        <PencilIcon className="size-3.5" />
       </button>
     </div>
   ) : (
     <button
       type="button"
       onClick={() => setDraft("")}
-      className="flex items-center gap-1 justify-self-start text-xs text-muted-foreground hover:text-foreground"
+      className="flex items-center gap-1 justify-self-start text-xs text-link underline underline-offset-4 hover:no-underline touch:min-h-11"
     >
       <PlusIcon className="size-3" /> Add note
     </button>

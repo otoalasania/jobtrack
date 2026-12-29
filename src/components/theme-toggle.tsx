@@ -12,7 +12,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <Button variant="ghost" size="icon-sm" aria-label="Switch between light and dark mode" onClick={toggle}>
+    <Button variant="outline" size="icon" aria-label="Switch between light and dark mode" onClick={toggle}>
       {/* Both icons render and CSS picks one, so the server and browser HTML match. */}
       <SunIcon className="hidden dark:block" />
       <MoonIcon className="dark:hidden" />

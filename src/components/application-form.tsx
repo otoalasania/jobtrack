@@ -174,7 +174,7 @@ export function ApplicationForm({
             type="button"
             onClick={() => setShowMore(!moreOpen)}
             aria-expanded={moreOpen}
-            className="flex items-center gap-1 justify-self-start text-sm font-medium text-muted-foreground hover:text-foreground"
+            className="flex min-h-11 w-full flex-wrap items-center gap-x-2 border bg-secondary px-3 py-1.5 text-left text-sm font-bold text-secondary-foreground hover:bg-row-hover"
           >
             <ChevronRightIcon className={`size-4 transition-transform ${moreOpen ? "rotate-90" : ""}`} />
             More details
@@ -244,7 +244,7 @@ export function ApplicationForm({
         </div>
 
         {serverError && (
-          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <p role="alert" className="border border-destructive bg-card p-3 text-sm text-destructive">
             {serverError}
           </p>
         )}
@@ -252,11 +252,11 @@ export function ApplicationForm({
         {afterFields}
       </div>
 
-      <div className="flex items-center gap-2 border-t px-5 py-4">
+      <div className="flex items-center gap-2 border-t bg-secondary px-5 py-4">
         {footerStart}
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex gap-3">
           {onCancel && (
-            <Button type="button" variant="ghost" onClick={onCancel} disabled={isSubmitting}>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               Cancel
             </Button>
           )}
