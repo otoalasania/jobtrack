@@ -49,8 +49,8 @@ export function ForgotPasswordForm() {
     return (
       <Card>
         <CardHeader>
-          <MailCheckIcon className="size-6 text-muted-foreground" />
           <CardTitle>Check your email</CardTitle>
+          <MailCheckIcon className="mx-5 size-6" />
           <CardDescription>
             If an account exists for <span className="text-foreground">{sentTo}</span>, we sent a
             link to reset your password. It works for 1 hour.

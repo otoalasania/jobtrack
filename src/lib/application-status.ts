@@ -17,27 +17,13 @@ export const STATUS_LABELS: Record<ApplicationStatus, string> = {
 };
 
 // One color per status, used by badges, the status picker and the dashboard chart.
+// The colors live in globals.css; text on them is always black.
 export const STATUS_COLORS: Record<ApplicationStatus, { dot: string; badge: string }> = {
-  saved: {
-    dot: "bg-zinc-400",
-    badge: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
-  },
-  applied: {
-    dot: "bg-sky-500",
-    badge: "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
-  },
-  interview: {
-    dot: "bg-amber-500",
-    badge: "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300",
-  },
-  offer: {
-    dot: "bg-emerald-500",
-    badge: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
-  },
-  rejected: {
-    dot: "bg-red-400",
-    badge: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
-  },
+  saved: { dot: "bg-status-saved", badge: "bg-status-saved text-status-foreground" },
+  applied: { dot: "bg-status-applied", badge: "bg-status-applied text-status-foreground" },
+  interview: { dot: "bg-status-interview", badge: "bg-status-interview text-status-foreground" },
+  offer: { dot: "bg-status-offer", badge: "bg-status-offer text-status-foreground" },
+  rejected: { dot: "bg-status-rejected", badge: "bg-status-rejected text-status-foreground" },
 };
 
 export const STATUS_HINTS: Record<ApplicationStatus, string> = {

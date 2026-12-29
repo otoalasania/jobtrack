@@ -4,24 +4,19 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Phones and other touch screens, where targets need to be at least 44px. */
+@custom-variant touch {
+  @media (width < 48rem), (pointer: coarse) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
+  --font-sans: Verdana, Geneva, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --font-heading: var(--font-pixelify), Verdana, sans-serif;
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
@@ -39,92 +34,183 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
+  --color-title-bar: var(--title-bar);
+  --color-title-bar-foreground: var(--title-bar-foreground);
+  --color-link: var(--link);
+  --color-row-alt: var(--row-alt);
+  --color-hard-shadow: var(--hard-shadow);
+  --color-grape: var(--grape);
+  --color-lime: var(--lime);
+  --color-status-saved: var(--status-saved);
+  --color-status-applied: var(--status-applied);
+  --color-status-interview: var(--status-interview);
+  --color-status-offer: var(--status-offer);
+  --color-status-rejected: var(--status-rejected);
+  --color-status-foreground: var(--status-foreground);
+
+  /* Hard shadows only: no blur anywhere. */
+  --shadow-window: 6px 6px 0 var(--hard-shadow);
+  --shadow-button: 3px 3px 0 var(--hard-shadow);
+
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+@theme {
+  /* Plain `border`, `border-b`, `divide-y`… are 2px. */
+  --default-border-width: 2px;
+
+  /* Verdana runs large, so body text (text-sm) is 15px and small text 13px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.45;
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  color-scheme: light;
+
+  --grape: #43269a;
+  --lime: #d9f255;
+
+  --background: #b5a4f2;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: var(--lime);
+  --primary-foreground: #000000;
+  /* Toolbars and normal buttons. */
+  --secondary: #ece8f5;
+  --secondary-foreground: #000000;
+  --muted: #ece8f5;
+  /* Only readable on windows and toolbars; text straight on the page uses --foreground. */
+  --muted-foreground: #4a4458;
+  --accent: #ddd3ff;
+  --accent-foreground: #000000;
+  --destructive: #b3261e;
+  --border: #000000;
+  --input: #000000;
+  --ring: var(--grape);
+  --radius: 0px;
+
+  --title-bar: var(--grape);
+  --title-bar-foreground: #ffffff;
+  --link: var(--grape);
+  --row-alt: #f7f4ff;
+  --chart-1: var(--grape);
+
+  --hard-shadow: #000000;
+  --bevel-light: rgb(255 255 255 / 80%);
+  --bevel-dark: rgb(0 0 0 / 22%);
+
+  /* The same in both themes, always with black text. */
+  --status-saved: #ffffff;
+  --status-applied: #ddd3ff;
+  --status-interview: var(--lime);
+  --status-offer: #7fe0c4;
+  --status-rejected: #d2d2d2;
+  --status-foreground: #000000;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  --background: #1e1433;
+  --foreground: #f4f0ff;
+  --card: #2b1d4a;
+  --card-foreground: #f4f0ff;
+  --popover: #2b1d4a;
+  --popover-foreground: #f4f0ff;
+  --secondary: #3b2a63;
+  --secondary-foreground: #f4f0ff;
+  --muted: #3b2a63;
+  --muted-foreground: #cfc2ff;
+  --accent: #cfc2ff;
+  --accent-foreground: #000000;
+  /* The light theme's red is too dark to read on dark windows. */
+  --destructive: #ffb4ab;
+  --border: #cfc2ff;
+  --input: #cfc2ff;
+  --ring: #f4f0ff;
+
+  --link: #cfc2ff;
+  --row-alt: #332355;
+  --chart-1: #cfc2ff;
+
+  --hard-shadow: #0d0718;
+  --bevel-light: rgb(207 194 255 / 35%);
+  --bevel-dark: rgb(13 7 24 / 45%);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-sm text-foreground;
+  }
+  h1,
+  h2 {
+    @apply font-heading font-semibold;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* A raised Windows-style button. Hovering or pressing pushes it into its shadow. */
+@utility raised {
+  --bevel: inset 2px 2px 0 var(--bevel-light), inset -2px -2px 0 var(--bevel-dark);
+  box-shadow: var(--bevel), 3px 3px 0 var(--hard-shadow);
+  transition:
+    translate 80ms,
+    box-shadow 80ms;
+
+  &:active {
+    translate: 2px 2px;
+    box-shadow: var(--bevel);
+  }
+
+  /* Only with a real pointer: on touch screens "hover" sticks after a tap. */
+  @media (hover: hover) {
+    &:hover {
+      translate: 2px 2px;
+      box-shadow: var(--bevel);
+    }
+    /* Keeps the spot it moved away from hoverable, so it doesn't jitter at the edge. */
+    &:hover::before {
+      content: "";
+      position: absolute;
+      inset: -4px 0 0 -4px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:active {
+      translate: none;
+    }
   }
 }

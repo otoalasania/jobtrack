@@ -38,13 +38,14 @@ export function StatusSelect({ value, onChange, variant = "field", id, disabled,
         className={cn(
           variant === "field" && "w-full",
           variant === "pill" &&
-            `h-6! gap-1 rounded-full border-transparent py-0 pr-1.5 pl-2.5 text-xs font-medium ${STATUS_COLORS[value].badge}`,
+            `w-28 gap-1 border-status-foreground pr-1 pl-2 text-xs font-bold data-[size=default]:h-8 ${STATUS_COLORS[value].badge}`,
         )}
       >
         <SelectValue>
           {(status: ApplicationStatus) => (
             <span className="flex items-center gap-2">
-              <StatusDot status={status} />
+              {/* The pill itself has the status color, so it needs no square. */}
+              {variant === "field" && <StatusDot status={status} />}
               {STATUS_LABELS[status]}
             </span>
           )}

@@ -270,8 +270,8 @@ export function ImportSheet({ open, onOpenChange }: ImportSheetProps) {
       onOpenChangeComplete={(isOpen) => !isOpen && reset()}
     >
       <SheetContent className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-3xl">
-        <SheetHeader className="px-5 pt-5 pb-4">
-          <SheetTitle className="text-lg">Import applications</SheetTitle>
+        <SheetHeader>
+          <SheetTitle>Import applications</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
 

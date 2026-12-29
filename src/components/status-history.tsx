@@ -60,8 +60,8 @@ export function StatusHistory({ applicationId }: { applicationId: string }) {
             return (
               <li key={entry.id} className="relative flex gap-3 pb-4 last:pb-0">
                 {/* The line joining one step to the next. */}
-                {!isLast && <span aria-hidden className="absolute top-3.5 bottom-0 left-[3px] w-px bg-border" />}
-                <StatusDot status={entry.status} className="mt-1.5" />
+                {!isLast && <span aria-hidden className="absolute top-4 bottom-0 left-[5px] w-0.5 bg-border" />}
+                <StatusDot status={entry.status} className="mt-1 z-10" />
                 <div className="grid min-w-0 flex-1 gap-1">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className={isLast ? "font-medium" : undefined}>{STATUS_LABELS[entry.status]}</span>

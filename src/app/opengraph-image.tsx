@@ -1,16 +1,25 @@
 import { ImageResponse } from "next/og";
-import { TILE_PATH, WORD_PATH } from "@/components/logo";
+import { MARK_COLORS, MARK_SHAPES, WORD_PATH } from "@/components/logo";
 
 export const alt = "JobTrack: your job search, finally organized";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Same colors as the status dots in the app.
+// This image can't read CSS variables, so these repeat the light theme from globals.css.
+const colors = {
+  page: "#b5a4f2",
+  titleBar: "#43269a",
+  toolbar: "#ece8f5",
+  window: "#ffffff",
+  ink: "#000000",
+};
+const border = `3px solid ${colors.ink}`;
+
 const columns = [
-  { label: "Saved", dot: "#a1a1aa", cards: ["Starling Labs", "Meridian Travel"] },
-  { label: "Applied", dot: "#0ea5e9", cards: ["Northwind Labs", "Brightline", "Cloudberry"] },
-  { label: "Interview", dot: "#f59e0b", cards: ["Pixel & Pine", "Lumen Health"] },
-  { label: "Offer", dot: "#10b981", cards: ["Quartzline"] },
+  { label: "Saved", color: "#ffffff", cards: ["Starling Labs", "Meridian Travel"] },
+  { label: "Applied", color: "#ddd3ff", cards: ["Northwind Labs", "Brightline", "Cloudberry"] },
+  { label: "Interview", color: "#d9f255", cards: ["Pixel & Pine", "Lumen Health"] },
+  { label: "Offer", color: "#7fe0c4", cards: ["Quartzline"] },
 ];
 
 // The picture people see when the link is shared on LinkedIn, Slack, WhatsApp…
@@ -23,75 +32,88 @@ export default function OpengraphImage() {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          padding: "64px 72px 0",
-          background: "linear-gradient(135deg, #f0f9ff 0%, #ffffff 45%, #fffbeb 100%)",
+          padding: "52px 72px 0",
+          background: colors.page,
           fontFamily: "sans-serif",
-          color: "#0a0a0a",
+          color: colors.ink,
         }}
       >
         {/* The same logo as the site header. */}
-        <svg width="250" height="48" viewBox="0 0 125 24" fill="#0a0a0a">
-          <path fillRule="evenodd" d={TILE_PATH} />
-          <path d={WORD_PATH} />
+        <svg width="330" height="60" viewBox="0 0 176 32">
+          {MARK_SHAPES.map(({ color, ...rect }, index) => (
+            <rect key={index} {...rect} fill={MARK_COLORS[color]} />
+          ))}
+          <path d={WORD_PATH} fill={colors.ink} />
         </svg>
-        <div style={{ marginTop: 36, fontSize: 68, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
+        <div style={{ marginTop: 30, fontSize: 66, fontWeight: 700, letterSpacing: -2, lineHeight: 1.05 }}>
           Your job search, finally organized.
         </div>
-        <div style={{ marginTop: 18, fontSize: 28, color: "#52525b" }}>
+        <div style={{ marginTop: 16, fontSize: 28 }}>
           Table or board · Spreadsheet import · Follow-up reminders
         </div>
 
         {/* A slice of the board peeking up from the bottom edge. */}
         <div
           style={{
-            marginTop: 44,
+            marginTop: 38,
             display: "flex",
-            gap: 16,
-            padding: 20,
-            borderRadius: "20px 20px 0 0",
-            border: "1px solid #e4e4e7",
-            borderBottom: "none",
-            background: "white",
-            boxShadow: "0 20px 50px rgba(0,0,0,0.08)",
+            flexDirection: "column",
             flex: 1,
+            border,
+            borderBottom: "none",
+            background: colors.toolbar,
+            boxShadow: `10px 10px 0 ${colors.ink}`,
           }}
         >
-          {columns.map((column) => (
-            <div
-              key={column.label}
-              style={{
-                flex: 1,
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-                padding: 12,
-                borderRadius: 14,
-                background: "#fafafa",
-                border: "1px solid #f4f4f5",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 20, fontWeight: 600 }}>
-                <div style={{ width: 10, height: 10, borderRadius: 999, background: column.dot }} />
-                {column.label}
-              </div>
-              {column.cards.map((card) => (
+          <div
+            style={{
+              display: "flex",
+              padding: "10px 18px",
+              borderBottom: border,
+              background: colors.titleBar,
+              color: colors.window,
+              fontSize: 24,
+              fontWeight: 700,
+            }}
+          >
+            Applications
+          </div>
+          <div style={{ display: "flex", flex: 1, gap: 16, padding: "18px 18px 0" }}>
+            {columns.map((column) => (
+              <div
+                key={column.label}
+                style={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  border,
+                  borderBottom: "none",
+                  background: colors.window,
+                }}
+              >
                 <div
-                  key={card}
                   style={{
                     display: "flex",
-                    padding: "12px 14px",
-                    borderRadius: 10,
-                    background: "white",
-                    border: "1px solid #e4e4e7",
-                    fontSize: 18,
-                    fontWeight: 500,
+                    padding: "8px 14px",
+                    borderBottom: border,
+                    background: column.color,
+                    fontSize: 20,
+                    fontWeight: 700,
                   }}
                 >
-                  {card}
+                  {column.label}
                 </div>
-              ))}
-            </div>
-          ))}
+                {column.cards.map((card) => (
+                  <div
+                    key={card}
+                    style={{ display: "flex", padding: "12px 14px", borderBottom: border, fontSize: 18 }}
+                  >
+                    {card}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     ),

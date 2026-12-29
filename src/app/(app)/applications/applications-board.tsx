@@ -170,8 +170,8 @@ export function ApplicationsBoard({
         <SheetContent className="w-full gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           {panel && (
             <>
-              <SheetHeader className="px-5 pt-5 pb-4">
-                <SheetTitle className="text-lg">
+              <SheetHeader>
+                <SheetTitle>
                   {panel.mode === "new" ? "Add application" : panel.application.company}
                 </SheetTitle>
                 <SheetDescription>

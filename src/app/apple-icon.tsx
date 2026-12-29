@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { MARK_COLORS, MARK_SHAPES } from "@/components/logo";
 
 export const size = { width: 180, height: 180 };
 export const contentType = "image/png";
@@ -14,14 +15,13 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0a0a0a",
+          background: "#b5a4f2",
         }}
       >
-        {/* The logo's three columns, white on the black tile. */}
-        <svg width="180" height="180" viewBox="0 0 24 24" fill="white">
-          <rect x="5.25" y="5.5" width="3.5" height="13" rx="1.25" />
-          <rect x="10.25" y="5.5" width="3.5" height="9" rx="1.25" />
-          <rect x="15.25" y="5.5" width="3.5" height="5" rx="1.25" />
+        <svg width="128" height="128" viewBox="0 0 32 32">
+          {MARK_SHAPES.map(({ color, ...rect }, index) => (
+            <rect key={index} {...rect} fill={MARK_COLORS[color]} />
+          ))}
         </svg>
       </div>
     ),

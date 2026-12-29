@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-  <style>path { fill: #0a0a0a } @media (prefers-color-scheme: dark) { path { fill: #fafafa } }</style>
-  <path fill-rule="evenodd" d="M6.5 0h11a6.5 6.5 0 0 1 6.5 6.5v11a6.5 6.5 0 0 1 -6.5 6.5h-11a6.5 6.5 0 0 1 -6.5 -6.5v-11a6.5 6.5 0 0 1 6.5 -6.5ZM6.5 5.5h1a1.25 1.25 0 0 1 1.25 1.25v10.5a1.25 1.25 0 0 1 -1.25 1.25h-1a1.25 1.25 0 0 1 -1.25 -1.25v-10.5a1.25 1.25 0 0 1 1.25 -1.25ZM11.5 5.5h1a1.25 1.25 0 0 1 1.25 1.25v6.5a1.25 1.25 0 0 1 -1.25 1.25h-1a1.25 1.25 0 0 1 -1.25 -1.25v-6.5a1.25 1.25 0 0 1 1.25 -1.25ZM16.5 5.5h1a1.25 1.25 0 0 1 1.25 1.25v2.5a1.25 1.25 0 0 1 -1.25 1.25h-1a1.25 1.25 0 0 1 -1.25 -1.25v-2.5a1.25 1.25 0 0 1 1.25 -1.25Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <style>@media (prefers-color-scheme: dark) { .outline { fill: #cfc2ff } .shadow { fill: #0d0718 } }</style>
+  <rect class="shadow" x="4" y="4" width="28" height="28" fill="#000000"/>
+  <rect class="outline" x="0" y="0" width="28" height="28" fill="#000000"/>
+  <rect x="2" y="2" width="24" height="6" fill="#d9f255"/>
+  <rect x="21" y="4" width="3" height="2" fill="#000000"/>
+  <rect x="2" y="10" width="24" height="16" fill="#43269a"/>
+  <rect x="5" y="10" width="4" height="13" fill="#ffffff"/>
+  <rect x="12" y="10" width="4" height="9" fill="#ffffff"/>
+  <rect x="19" y="10" width="4" height="5" fill="#d9f255"/>
 </svg>
