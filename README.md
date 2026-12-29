@@ -24,7 +24,7 @@ and bring the spreadsheet you already have.</p>
 ![Postgres](https://img.shields.io/badge/Postgres-Neon-00e599?logo=postgresql&logoColor=white)
 [![Vercel](https://img.shields.io/badge/deployed_on-Vercel-black?logo=vercel)](https://jobtrack-tau-rouge.vercel.app)
 
-<img src="docs/demo.gif" alt="JobTrack: dashboard, search, drag and drop board and status history" width="800">
+<img src="docs/demo.gif" alt="A walk through JobTrack: the dashboard, searching the table, dragging a card on the board and adding a note" width="800">
 
 </div>
 
@@ -36,25 +36,37 @@ and bring the spreadsheet you already have.</p>
 ## Features
 
 **Track**
-- 🗂️ A fast, sortable table and a drag and drop board, over the same data
-- 📜 A status history for every job, with notes on each step (who you talked to, how it went)
-- 🔔 Follow-up dates, highlighted when they're close, in your own time zone
-- 🔎 Search across company, role, location, source and notes
-- ✅ Select rows to change their status, delete them or export them as CSV
+- A fast, sortable table and a drag and drop board, over the same data
+- A status history for every job, with notes on each step (who you talked to, how it went)
+- Follow-up dates, highlighted when they're close, in your own time zone
+- Search across company, role, location, source and notes
+- Select rows to change their status, delete them or export them as CSV
 
 **Bring your data**
-- 📥 Import CSV, Excel or a paste from Google Sheets; AI cleans every row, links included
-- ✨ Paste a job posting and the form fills itself in (Gemini)
+- Import CSV, Excel or a paste from Google Sheets; AI cleans every row, links included
+- Paste a job posting and the form fills itself in (Gemini)
 
 **Understand**
-- 📊 A dashboard with your weekly pace, a funnel from applied to offer, and what's coming up
+- A dashboard with your weekly pace, a funnel from applied to offer, and what's coming up
 
 **Everything else**
-- 🎭 One-click demo account with sample data, no sign-up needed
-- 🔐 Email and password accounts, password reset, change password, delete account
-- 💾 Download all your data as CSV or JSON
-- 🌙 Dark mode, and a layout that works on phones
-- 🧰 A REST API, see [docs/API.md](docs/API.md)
+- One-click demo account with sample data, no sign-up needed
+- Email and password accounts, password reset, change password, delete account
+- Download all your data as CSV or JSON
+- Light and dark themes, and a layout that works on phones
+- A REST API, see [docs/API.md](docs/API.md)
+
+## Screenshots
+
+| Dashboard | Board, dark theme |
+| --- | --- |
+| <img src="docs/dashboard.png" alt="Dashboard with weekly applications, upcoming follow-ups and status charts"> | <img src="docs/board-dark.png" alt="Board with a column for each status, in the dark theme"> |
+
+## Design
+
+A retro look: hard borders, hard shadows, grape and lime, and one font, [IBM Plex Mono](https://fonts.google.com/specimen/IBM+Plex+Mono).
+Every status has its own color, and it's the same on the board, in the table, in the charts and in the logo.
+All colors live in one place, `src/app/globals.css`.
 
 ## How it works
 
